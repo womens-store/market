@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>womens — لوحة الإدارة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600&display=swap">
+<style>
+:root{--bg:#fdf8f2;--ink:#3a312c;--accent:#e3957a;--line:#eadfd3}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Readex Pro',Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding:14px;max-width:900px;margin:auto}
+h1{font-weight:300;margin:8px 0 14px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+nav button,.btn{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;color:var(--ink)}
+nav button.on,.btn.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;margin:10px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row img{width:48px;height:60px;object-fit:cover;border-radius:8px}.row span{flex:1}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs div{position:relative}.thumbs img{width:70px;height:90px;object-fit:cover;border-radius:8px}
+.thumbs b{position:absolute;top:2px;left:2px;background:#000a;color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+</style></head><body>
+<h1>womens — لوحة الإدارة</h1>
+<div id="app"></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbxdQu2L29nFuyUKp69Xyk8unEMm6wil1wHwHvxFChv6mehbmkpqQPMO2qSfJPm6y6-UwA/exec';
+const $=s=>document.querySelector(s);
+const img=id=>`https://drive.google.com/thumbnail?id=${id}&sz=w200`;
+let set={},pass=sessionStorage.getItem('wp')||'',tab='products',items=[],ship=[],orders=[],ed=null;
+const call=(b)=>fetch(API,{method:'POST',body:JSON.stringify({pass,...b})}).then(r=>r.json());
+function login(){
+  $('#app').innerHTML=`<div class="box"><label>كلمة السر</label><input id="pw" type="password"><br><br><button class="btn p" onclick="pass=$('#pw').value;sessionStorage.setItem('wp',pass);load()">دخول</button></div>`;
+}
+async function load(){
+  const r=await call({action:'adminProducts'});
+  if(r.error){login();return}
+  items=r; ship=await fetch(API+'?action=shipping').then(r=>r.json()); show();
+}
+function show(){
+  $('#app').innerHTML=`<nav>${[['products','المنتجات'],['shipping','الشحن'],['orders','الطلبات'],['settings','السياسات']].map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${t}</button>`).join('')}</nav><div id="v"></div>`;
+  ({products:vProducts,shipping:vShip,orders:vOrders,settings:vSet})[tab]();
+}
+async function go(t){tab=t;ed=null;if(t=='orders'){orders=await call({action:'orders'})}if(t=='settings'){set=await fetch(API+'?action=settings').then(r=>r.json())}show()}
+function vProducts(){
+  if(ed){ return form() }
+  $('#v').innerHTML=`<button class="btn p" onclick="ed={images:'',active:true};show()">+ منتج جديد</button><div class="box" style="margin-top:12px">`+
+  items.map((p,i)=>`<div class="row"><img src="${img(String(p.images).split(',')[0])}"><span>${p.code} — ${p.name}<br><small>${p.sale||p.price} ج.م${p.active===false||p.active==='FALSE'?' • مخفي':''}</small></span><button class="btn" onclick="ed={...items[${i}]};show()">تعديل</button><button class="btn" onclick="del('${p.id}')">حذف</button></div>`).join('')+`</div>`;
+}
+function form(){
+  const p=ed, f=(k,t,ty='text')=>`<label>${t}</label><input id="f_${k}" type="${ty}" value="${p[k]??''}">`;
+  const ims=String(p.images).split(',').filter(Boolean);
+  $('#v').innerHTML=`<div class="box">
+   <div class="two">${f('code','كود المنتج')}${f('name','الاسم')}${f('price','السعر','number')}${f('sale','السعر بعد الخصم','number')}${f('category','القسم (ملابس / أحذية / إكسسوارات)')}${f('sizes','المقاسات مفصولة بفاصلة: S,M,L')}${f('hiddenCode','الكود المخفي')}${f('warehouse','اسم المخزن')}${f('colors','الألوان المتاحة مفصولة بفاصلة: أسود,بيج,وردي')}<div><label>تمييز المنتج</label><select id="f_tag"><option value="">عادي</option><option value="offers" ${p.tag=='offers'?'selected':''}>من أقوى عروض الأسبوع</option><option value="best" ${p.tag=='best'?'selected':''}>الأكثر مبيعًا</option></select></div></div>
+   <label><input type="checkbox" id="f_active" style="width:auto" ${p.active===false||p.active==='FALSE'?'':'checked'}> ظاهر في المتجر</label>
+   <label>الصور (4–5 صور)</label><input type="file" id="up" accept="image/*" multiple onchange="upl(this.files)">
+   <div class="thumbs">${ims.map((id,i)=>`<div><img src="${img(id)}"><b onclick="rm(${i})">×</b></div>`).join('')}</div><div id="st"></div>
+   <br><button class="btn p" onclick="save()">حفظ</button> <button class="btn" onclick="ed=null;show()">إلغاء</button></div>`;
+}
+function rm(i){const a=String(ed.images).split(',').filter(Boolean);a.splice(i,1);keep();ed.images=a.join(',');form()}
+function keep(){['code','name','price','sale','category','sizes','hiddenCode','warehouse','colors','tag'].forEach(k=>ed[k]=$('#f_'+k).value);ed.active=$('#f_active').checked}
+function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};im.src=URL.createObjectURL(file)})}
+async function upl(files){
+  keep();const a=String(ed.images).split(',').filter(Boolean);
+  for(let i=0;i<files.length;i++){
+    $('#st').textContent=`رفع صورة ${i+1} من ${files.length}...`;
+    const r=await call({action:'upload',name:Date.now()+'.jpg',data:await shrink(files[i])});
+    if(r.id)a.push(r.id);else{alert('فشل الرفع');break}
+  }
+  ed.images=a.join(',');form();
+}
+async function save(){
+  keep();ed.price=Number(ed.price);ed.sale=ed.sale?Number(ed.sale):'';
+  if(!ed.code||!ed.name||!ed.price){alert('الكود والاسم والسعر مطلوبين');return}
+  const r=await call({action:'saveProduct',product:ed});if(r.error){alert(r.error);return}
+  ed=null;await load();
+}
+async function del(id){if(confirm('حذف المنتج؟')){await call({action:'deleteProduct',id});load()}}
+function vShip(){
+  $('#v').innerHTML=`<div class="box" id="sl">${ship.map((s,i)=>sr(s)).join('')}</div><button class="btn" onclick="$('#sl').insertAdjacentHTML('beforeend',sr({}))">+ محافظة</button> <button class="btn p" onclick="saveShip()">حفظ الشحن</button>`;
+}
+const sr=s=>`<div class="row"><input placeholder="المحافظة" value="${s.governorate||''}"><input placeholder="السعر" type="number" value="${s.fee??''}"><input placeholder="مدة التوصيل (2-3 أيام)" value="${s.days||''}"></div>`;
+async function saveShip(){
+  const list=[...document.querySelectorAll('#sl .row')].map(r=>{const [g,f,d]=r.querySelectorAll('input');return{governorate:g.value.trim(),fee:f.value,days:d.value}}).filter(x=>x.governorate);
+  const r=await call({action:'saveShipping',list});alert(r.ok?'تم الحفظ':r.error);
+}
+function vSet(){
+  $('#v').innerHTML=`<div class="box"><label>سياسة الاستبدال والاسترجاع (بتظهر في القائمة الجانبية)</label><textarea id="pol" rows="10" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit">${set.policy||''}</textarea><br><br><button class="btn p" onclick="saveSet()">حفظ</button></div>`;
+}
+async function saveSet(){const r=await call({action:'saveSettings',values:{policy:$('#pol').value}});alert(r.ok?'تم الحفظ':r.error)}
+function vOrders(){
+  $('#v').innerHTML=`<div class="box scroll"><table><tr><th>التاريخ</th><th>الطلب</th><th>المنتج</th><th>المقاس</th><th>اللون</th><th>الاسم</th><th>موبايل</th><th>المحافظة</th><th>العنوان</th><th>الإجمالي</th><th>كود مخفي</th><th>المخزن</th></tr>`+
+  orders.map(o=>`<tr><td>${new Date(o.date).toLocaleDateString('ar-EG')}</td><td>${o.orderCode}</td><td>${o.productCode}</td><td>${o.size}</td><td>${o.color||''}</td><td>${o.name}</td><td>${o.phone1}<br>${o.phone2}</td><td>${o.governorate}</td><td>${o.address}</td><td>${o.total}</td><td>${o.hiddenCode}</td><td>${o.warehouse}</td></tr>`).join('')+`</table></div>`;
+}
+pass?load():login();
+</script></body></html>
