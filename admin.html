@@ -4,95 +4,178 @@
 <title>womens — لوحة الإدارة</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600&display=swap">
 <style>
-:root{--bg:#fdf8f2;--ink:#3a312c;--accent:#e3957a;--line:#eadfd3}
+:root{--ink:#111;--br:#6b4a3a;--line:#ece3db;--soft:#f7f2ee}
 *{box-sizing:border-box;margin:0}
-body{font-family:'Readex Pro',Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding:14px;max-width:900px;margin:auto}
-h1{font-weight:300;margin:8px 0 14px}
-nav{display:flex;gap:8px;margin-bottom:14px}
-nav button,.btn{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;color:var(--ink)}
+body{font-family:'Readex Pro',Tahoma,sans-serif;background:#fff;color:var(--ink);padding:14px;max-width:960px;margin:auto}
+h1{font-weight:300;margin:8px 0 12px}
+nav{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+nav button,.btn{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;color:var(--ink);white-space:nowrap}
 nav button.on,.btn.p{background:var(--ink);color:#fff;border-color:var(--ink)}
-.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:13px;margin:10px 0 4px}
-input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;margin:10px 0 4px;color:var(--br)}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .row img{width:48px;height:60px;object-fit:cover;border-radius:8px}.row span{flex:1}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .thumbs div{position:relative}.thumbs img{width:70px;height:90px;object-fit:cover;border-radius:8px}
 .thumbs b{position:absolute;top:2px;left:2px;background:#000a;color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-.scroll{overflow-x:auto}
+.between{display:flex;justify-content:space-between;gap:8px}
+.acts{display:flex;gap:8px;margin-top:10px}.acts select{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}.neg{color:#a33}.pos{color:#2a6}
+.ov{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:9;padding:14px}.ov.open{display:flex}
+.ov .in{background:#fff;border-radius:18px;padding:16px;width:100%;max-width:520px}
+.ov textarea{height:300px;direction:rtl}
 </style></head><body>
 <h1>womens — لوحة الإدارة</h1>
 <div id="app"></div>
+<div class="ov" id="ov"><div class="in"><textarea id="mt" readonly></textarea><div class="acts"><button class="btn p" style="flex:1" onclick="cp()" id="cpb">نسخ</button><button class="btn" onclick="$('#ov').classList.remove('open')">إغلاق</button></div></div></div>
+<div class="ov" id="pk" onclick="if(event.target==this)this.classList.remove('open')"><div class="in"><div id="pkb"></div><button class="btn" style="width:100%;margin-top:6px" onclick="$('#pk').classList.remove('open')">إغلاق</button></div></div>
 <script>
-const API='https://script.google.com/macros/s/AKfycbxdQu2L29nFuyUKp69Xyk8unEMm6wil1wHwHvxFChv6mehbmkpqQPMO2qSfJPm6y6-UwA/exec';
+const API='https://script.google.com/macros/s/AKfycbytoD06vgl4mLH20Is1yVeLSMyjzbVJJzlgPYx5t-EXs-kEZEcUVIAMvoz8zy785SYM/exec';
 const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const img=id=>`https://drive.google.com/thumbnail?id=${id}&sz=w200`;
-let set={},pass=sessionStorage.getItem('wp')||'',tab='products',items=[],ship=[],orders=[],ed=null;
-const call=(b)=>fetch(API,{method:'POST',body:JSON.stringify({pass,...b})}).then(r=>r.json());
-function login(){
-  $('#app').innerHTML=`<div class="box"><label>كلمة السر</label><input id="pw" type="password"><br><br><button class="btn p" onclick="pass=$('#pw').value;sessionStorage.setItem('wp',pass);load()">دخول</button></div>`;
-}
+const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+const CATS=['ملابس','أطفال','أحذية','إكسسوارات'];
+const STS=[['new','جديد'],['delivered','تم الاستلام'],['noanswer','لا يرد'],['cancelled','ملغي']];
+const TABS=[['new','جديدة'],['delivered','مستلمة'],['noanswer','لا يرد'],['cancelled','ملغية'],['products','المنتجات'],['offers','العروض'],['reports','التقارير'],['shipping','الشحن'],['settings','السياسات']];
+let pass=sessionStorage.getItem('wp')||'',tab='new',items=[],offers=[],orders=[],ads=[],ship=[],set={},ed=null,rp='day';
+const call=b=>fetch(API,{method:'POST',body:JSON.stringify({pass,...b})}).then(r=>r.json());
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const num=x=>Number(x)||0;
+
+function login(m=''){$('#app').innerHTML=`<div class="box">${m?`<div style="color:#a33;margin-bottom:8px">${esc(m)}</div>`:''}<label>كلمة السر</label><input id="pw" type="password"><br><br><button class="btn p" onclick="pass=$('#pw').value;sessionStorage.setItem('wp',pass);load()">دخول</button></div>`}
 async function load(){
-  const r=await call({action:'adminProducts'});
-  if(r.error){login();return}
-  items=r; ship=await fetch(API+'?action=shipping').then(r=>r.json()); show();
+  if(API.includes('PUT_YOUR')){login('لازم تحطي رابط الـ Web App مكان PUT_YOUR_WEB_APP_URL_HERE في أول الملف');return}
+  try{
+    const r=await call({action:'adminProducts'});
+    if(r.error){login(r.error=='unauthorized'?(pass?'كلمة السر غلط':''):r.error);return}
+    items=r;
+    [offers,orders,ads]=await Promise.all([call({action:'adminOffers'}),call({action:'orders'}),call({action:'ads'})]);
+    [ship,set]=await Promise.all(['shipping','settings'].map(a=>fetch(API+'?action='+a).then(r=>r.json())));
+    show();
+  }catch(e){login('تعذّر الاتصال بالـ API: تأكدي إن الرابط صح وإن النشر Execute as: Me و Who has access: Anyone ('+e.message+')')}
 }
+const cnt=k=>orders.filter(o=>(o.status||'new')==k).length;
 function show(){
-  $('#app').innerHTML=`<nav>${[['products','المنتجات'],['shipping','الشحن'],['orders','الطلبات'],['settings','السياسات']].map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${t}</button>`).join('')}</nav><div id="v"></div>`;
-  ({products:vProducts,shipping:vShip,orders:vOrders,settings:vSet})[tab]();
+  $('#app').innerHTML=`<nav>${TABS.map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';ed=null;show()">${t}${STS.some(s=>s[0]==k)?` (${cnt(k)})`:''}</button>`).join('')}<button onclick="load()">↻ تحديث</button></nav><div id="v"></div>`;
+  if(STS.some(s=>s[0]==tab))vOrders(tab);else({products:vProducts,offers:vOffers,reports:vReports,shipping:vShip,settings:vSet})[tab]();
 }
-async function go(t){tab=t;ed=null;if(t=='orders'){orders=await call({action:'orders'})}if(t=='settings'){set=await fetch(API+'?action=settings').then(r=>r.json())}show()}
+
+/* الطلبات */
+function vOrders(st){
+  const a=orders.filter(o=>(o.status||'new')==st);
+  $('#v').innerHTML=a.length?a.map(o=>`<div class="box"><div class="between"><b>${esc(o.orderCode)}</b><small>${esc(o.date)}</small></div>
+  <div>${esc(o.name)} — ${esc(o.governorate)}</div><div dir="ltr" style="text-align:right">${esc(o.phone1)}${o.phone2?' - '+esc(o.phone2):''}</div>
+  <div class="acts"><button class="btn" onclick="pickPh('${esc(o.orderCode)}','tel')">📞 اتصال</button><button class="btn" onclick="pickPh('${esc(o.orderCode)}','wa')">واتساب</button></div><div>${esc(o.product)} <small>(${esc([o.size,o.color].filter(Boolean).join(' / '))})</small></div>
+  <div>الإجمالي <b>${esc(o.total)}</b> • عمولتي <b>${esc(o.commission)}</b></div>
+  <div class="acts"><select onchange="setSt('${esc(o.orderCode)}',this.value)">${STS.map(([k,l])=>`<option value="${k}" ${k==st?'selected':''}>${l}</option>`).join('')}</select><button class="btn p" onclick="act('${esc(o.orderCode)}')">إجراء</button></div></div>`).join(''):'<div class="box">لا توجد طلبات</div>';
+}
+async function setSt(code,st){const r=await call({action:'setStatus',orderCode:code,status:st});if(r.error){alert(r.error);return}orders.find(o=>o.orderCode==code).status=st;show()}
+function wa(n){let d=String(n).replace(/\D/g,'');if(d.startsWith('00'))return d.slice(2);if(d.startsWith('0'))return '20'+d.slice(1);if(d.length==10&&d[0]=='1')return '20'+d;return d}
+function pickPh(code,type){
+  const o=orders.find(x=>x.orderCode==code),ns=[o.phone1,o.phone2].map(x=>String(x||'').trim()).filter(Boolean);
+  const url=n=>type=='tel'?'tel:'+n.replace(/[^\d+]/g,''):'https://wa.me/'+wa(n);
+  if(ns.length==1){type=='tel'?location.href=url(ns[0]):window.open(url(ns[0]),'_blank');return}
+  $('#pkb').innerHTML=`<div style="margin-bottom:10px">${type=='tel'?'اتصال':'واتساب'} — اختاري الرقم</div>`+ns.map(n=>`<a class="btn p" style="display:block;text-align:center;margin-bottom:8px;text-decoration:none" dir="ltr" href="${esc(url(n))}" ${type=='wa'?'target="_blank" rel="noopener"':''} onclick="$('#pk').classList.remove('open')">${esc(n)}</a>`).join('');
+  $('#pk').classList.add('open');
+}
+function msg(o){
+  let it=[];try{it=JSON.parse(o.items||'[]')}catch(e){}
+  if(!it.length)it=[{name:o.product,size:o.size,color:o.color,warehouse:o.warehouse,hiddenCode:o.hiddenCode}];
+  const bl=it.map((x,i)=>[`المنتج${it.length>1?' '+(i+1):''}: ${x.name}`,x.size&&`المقاس: ${x.size}`,x.color&&`اللون: ${x.color}`,`المخزن: ${x.warehouse}`,`الكود: ${x.hiddenCode}`].filter(Boolean).join('\n')).join('\n\n');
+  return [`الاسم: ${o.name}`,`الموبايل: ${o.phone1} - ${o.phone2}`,`المحافظة: ${o.governorate}`,`العنوان: ${o.address}`,'',bl,'',`سعر المنتج: ${o.price}`,`سعر الشحن: ${o.shipping}`,`العمولة: ${o.commission}`,`التوتال: ${o.total}`].join('\n');
+}
+function act(code){$('#mt').value=msg(orders.find(o=>o.orderCode==code));$('#cpb').textContent='نسخ';$('#ov').classList.add('open')}
+async function cp(){const t=$('#mt');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}$('#cpb').textContent='تم النسخ ✓'}
+
+/* المنتجات */
 function vProducts(){
-  if(ed){ return form() }
+  if(ed)return pForm();
   $('#v').innerHTML=`<button class="btn p" onclick="ed={images:'',active:true};show()">+ منتج جديد</button><div class="box" style="margin-top:12px">`+
-  items.map((p,i)=>`<div class="row"><img src="${img(String(p.images).split(',')[0])}"><span>${p.code} — ${p.name}<br><small>${p.sale||p.price} ج.م${p.active===false||p.active==='FALSE'?' • مخفي':''}</small></span><button class="btn" onclick="ed={...items[${i}]};show()">تعديل</button><button class="btn" onclick="del('${p.id}')">حذف</button></div>`).join('')+`</div>`;
+  items.map((p,i)=>`<div class="row"><img src="${img(list(p.images)[0])}"><span>${esc(p.code)} — ${esc(p.name)}<br><small>بيع ${esc(p.sale||p.price)} • مصنع ${esc(p.cost)} • عمولة ${esc(p.commission)}${p.active===false||p.active==='FALSE'?' • مخفي':''}</small></span><button class="btn" onclick="ed={...items[${i}]};show()">تعديل</button><button class="btn" onclick="del('${esc(p.id)}')">حذف</button></div>`).join('')+`</div>`;
 }
-function form(){
-  const p=ed, f=(k,t,ty='text')=>`<label>${t}</label><input id="f_${k}" type="${ty}" value="${p[k]??''}">`;
-  const ims=String(p.images).split(',').filter(Boolean);
-  $('#v').innerHTML=`<div class="box">
-   <div class="two">${f('code','كود المنتج')}${f('name','الاسم')}${f('price','السعر','number')}${f('sale','السعر بعد الخصم','number')}${f('category','القسم (ملابس / أحذية / إكسسوارات)')}${f('sizes','المقاسات مفصولة بفاصلة: S,M,L')}${f('hiddenCode','الكود المخفي')}${f('warehouse','اسم المخزن')}${f('colors','الألوان المتاحة مفصولة بفاصلة: أسود,بيج,وردي')}<div><label>تمييز المنتج</label><select id="f_tag"><option value="">عادي</option><option value="offers" ${p.tag=='offers'?'selected':''}>من أقوى عروض الأسبوع</option><option value="best" ${p.tag=='best'?'selected':''}>الأكثر مبيعًا</option></select></div></div>
-   <label><input type="checkbox" id="f_active" style="width:auto" ${p.active===false||p.active==='FALSE'?'':'checked'}> ظاهر في المتجر</label>
-   <label>الصور (4–5 صور)</label><input type="file" id="up" accept="image/*" multiple onchange="upl(this.files)">
-   <div class="thumbs">${ims.map((id,i)=>`<div><img src="${img(id)}"><b onclick="rm(${i})">×</b></div>`).join('')}</div><div id="st"></div>
-   <br><button class="btn p" onclick="save()">حفظ</button> <button class="btn" onclick="ed=null;show()">إلغاء</button></div>`;
+function pForm(){
+  const p=ed,f=(k,t,ty='text')=>`<div><label>${t}</label><input id="f_${k}" type="${ty}" value="${esc(p[k])}"></div>`,ims=list(p.images);
+  $('#v').innerHTML=`<div class="box"><div class="two">${f('code','كود المنتج')}${f('name','الاسم')}${f('price','سعر البيع للعميل','number')}${f('sale','السعر بعد الخصم (اختياري)','number')}${f('cost','سعر المصنع','number')}${f('commission','عمولتي','number')}
+  <div><label>القسم</label><select id="f_category">${CATS.map(c=>`<option ${p.category==c?'selected':''}>${c}</option>`).join('')}</select></div>
+  ${f('sizes','المقاسات: S,M,L')}${f('colors','الألوان: أسود,بيج,وردي')}${f('hiddenCode','الكود المخفي')}${f('warehouse','اسم المخزن')}</div>
+  <label><input type="checkbox" id="f_active" style="width:auto" ${p.active===false||p.active==='FALSE'?'':'checked'}> ظاهر في المتجر</label>
+  <label>الصور (4–5 صور)</label><input type="file" id="up" accept="image/*" multiple onchange="upl(this.files)">
+  <div class="thumbs">${ims.map((id,i)=>`<div><img src="${img(id)}"><b onclick="rm(${i})">×</b></div>`).join('')}</div><div id="st"></div>
+  <br><button class="btn p" onclick="save()">حفظ</button> <button class="btn" onclick="ed=null;show()">إلغاء</button></div>`;
 }
-function rm(i){const a=String(ed.images).split(',').filter(Boolean);a.splice(i,1);keep();ed.images=a.join(',');form()}
-function keep(){['code','name','price','sale','category','sizes','hiddenCode','warehouse','colors','tag'].forEach(k=>ed[k]=$('#f_'+k).value);ed.active=$('#f_active').checked}
+function keep(){['code','name','price','sale','cost','commission','category','sizes','colors','hiddenCode','warehouse'].forEach(k=>ed[k]=$('#f_'+k).value);ed.active=$('#f_active').checked}
+function rm(i){keep();const a=list(ed.images);a.splice(i,1);ed.images=a.join(',');pForm()}
 function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};im.src=URL.createObjectURL(file)})}
 async function upl(files){
-  keep();const a=String(ed.images).split(',').filter(Boolean);
-  for(let i=0;i<files.length;i++){
-    $('#st').textContent=`رفع صورة ${i+1} من ${files.length}...`;
-    const r=await call({action:'upload',name:Date.now()+'.jpg',data:await shrink(files[i])});
-    if(r.id)a.push(r.id);else{alert('فشل الرفع');break}
-  }
-  ed.images=a.join(',');form();
+  keep();const a=list(ed.images);
+  for(let i=0;i<files.length;i++){$('#st').textContent=`رفع صورة ${i+1} من ${files.length}...`;
+    const r=await call({action:'upload',name:Date.now()+'.jpg',data:await shrink(files[i])});if(r.id)a.push(r.id);else{alert('فشل الرفع');break}}
+  ed.images=a.join(',');pForm();
 }
 async function save(){
-  keep();ed.price=Number(ed.price);ed.sale=ed.sale?Number(ed.sale):'';
+  keep();['price','cost','commission'].forEach(k=>ed[k]=num(ed[k]));ed.sale=ed.sale?num(ed.sale):'';
   if(!ed.code||!ed.name||!ed.price){alert('الكود والاسم والسعر مطلوبين');return}
   const r=await call({action:'saveProduct',product:ed});if(r.error){alert(r.error);return}
   ed=null;await load();
 }
 async function del(id){if(confirm('حذف المنتج؟')){await call({action:'deleteProduct',id});load()}}
-function vShip(){
-  $('#v').innerHTML=`<div class="box" id="sl">${ship.map((s,i)=>sr(s)).join('')}</div><button class="btn" onclick="$('#sl').insertAdjacentHTML('beforeend',sr({}))">+ محافظة</button> <button class="btn p" onclick="saveShip()">حفظ الشحن</button>`;
+
+/* العروض */
+const isF=o=>o.featured===true||String(o.featured).toUpperCase()=='TRUE';
+const names=c=>list(c).map(x=>{const p=items.find(i=>i.code==x);return p?p.name:'⚠ '+x}).join(' + ');
+function vOffers(){
+  if(ed)return oForm();
+  $('#v').innerHTML=`<button class="btn p" onclick="ed={active:true,badge:'أوفر'};show()">+ عرض جديد</button><div class="box" style="margin-top:12px">`+
+  offers.map((o,i)=>`<div class="row"><span><b>${esc(o.title)}</b>${isF(o)?' ⭐ (في النافذة من فوق)':''}<br><small>${esc(names(o.codes))} • سعر ${esc(o.price)} • عمولة ${esc(o.commission)}${o.active===false||o.active==='FALSE'?' • مخفي':''}</small></span><button class="btn" onclick="ed={...offers[${i}]};show()">تعديل</button><button class="btn" onclick="delO('${esc(o.id)}')">حذف</button></div>`).join('')+`</div>`;
 }
-const sr=s=>`<div class="row"><input placeholder="المحافظة" value="${s.governorate||''}"><input placeholder="السعر" type="number" value="${s.fee??''}"><input placeholder="مدة التوصيل (2-3 أيام)" value="${s.days||''}"></div>`;
+function oForm(){
+  const o=ed,f=(k,t,ty='text',x='')=>`<div><label>${t}</label><input id="o_${k}" type="${ty}" value="${esc(o[k])}" ${x}></div>`;
+  $('#v').innerHTML=`<div class="box"><div class="two">${f('title','اسم العرض')}${f('badge','العلامة (مثلاً: أوفر)')}${f('price','سعر العرض الإجمالي','number')}${f('commission','عمولتي على العرض','number')}</div>
+  ${f('codes','أكواد المنتجات مفصولة بفاصلة (مثال: A1,B2)','text','oninput="$(\'#nm\').textContent=names(this.value)"')}<small id="nm">${esc(names(o.codes))}</small>
+  <label><input type="checkbox" id="o_featured" style="width:auto" ${isF(o)?'checked':''}> العرض الرئيسي (يظهر في النافذة الجانبية من فوق — واحد بس)</label>
+  <label><input type="checkbox" id="o_active" style="width:auto" ${o.active===false||o.active==='FALSE'?'':'checked'}> ظاهر في المتجر</label>
+  <br><button class="btn p" onclick="saveO()">حفظ</button> <button class="btn" onclick="ed=null;show()">إلغاء</button></div>`;
+}
+async function saveO(){
+  const o={...ed};['title','badge','codes','price','commission'].forEach(k=>o[k]=$('#o_'+k).value);o.featured=$('#o_featured').checked;o.active=$('#o_active').checked;
+  o.price=num(o.price);o.commission=num(o.commission);
+  if(!o.title||!o.codes||!o.price){alert('الاسم والأكواد والسعر مطلوبين');return}
+  const r=await call({action:'saveOffer',offer:o});if(r.error){alert(r.error);return}ed=null;await load();
+}
+async function delO(id){if(confirm('حذف العرض؟')){await call({action:'deleteOffer',id});load()}}
+
+/* التقارير */
+function key(d,p){
+  if(p=='day')return d;if(p=='month')return d.slice(0,7);
+  const dt=new Date(d+'T00:00:00');dt.setDate(dt.getDate()-(dt.getDay()+1)%7);
+  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+}
+function vReports(){
+  const g={},get=k=>g[k]||(g[k]={n:0,delivered:0,cancelled:0,noanswer:0,new:0,com:0,ads:0});
+  orders.forEach(o=>{const r=get(key(o.day,rp)),s=o.status||'new';r.n++;r[s]++;if(s=='delivered')r.com+=num(o.commission)});
+  ads.forEach(a=>{get(key(a.day,rp)).ads+=num(a.amount)});
+  const ks=Object.keys(g).sort().reverse(),T={n:0,delivered:0,cancelled:0,noanswer:0,new:0,com:0,ads:0};
+  ks.forEach(k=>Object.keys(T).forEach(f=>T[f]+=g[k][f]));
+  const m=n=>`<span class="${n<0?'neg':'pos'}">${n}</span>`,row=(l,r)=>`<tr><td>${l}</td><td>${r.n}</td><td>${r.delivered}</td><td>${r.cancelled}</td><td>${r.noanswer}</td><td>${r.new}</td><td>${r.com}</td><td>${r.ads}</td><td><b>${m(r.com-r.ads)}</b></td></tr>`;
+  $('#v').innerHTML=`<div class="box"><label>صرف الإعلانات</label><div class="two"><input id="ad_d" type="date" value="${today()}"><input id="ad_a" type="number" placeholder="المبلغ"></div><br><button class="btn p" onclick="saveAd()">حفظ</button></div>
+  <nav>${[['day','يومي'],['week','أسبوعي (من السبت)'],['month','شهري']].map(([k,l])=>`<button class="${rp==k?'on':''}" onclick="rp='${k}';vReports()">${l}</button>`).join('')}</nav>
+  <div class="box scroll"><table><tr><th>الفترة</th><th>الطلبات</th><th>مستلمة</th><th>ملغية</th><th>لا يرد</th><th>جديدة</th><th>العمولة</th><th>الإعلانات</th><th>الصافي</th></tr>${ks.map(k=>row(k,g[k])).join('')}${row('<b>الإجمالي</b>',T)}</table></div>
+  <small>الصافي = عمولة الطلبات المستلمة فقط − صرف الإعلانات (الطلب بيتحسب على يوم تسجيله).</small>`;
+}
+async function saveAd(){const r=await call({action:'saveAd',day:$('#ad_d').value,amount:$('#ad_a').value});if(r.error){alert(r.error);return}ads=await call({action:'ads'});vReports()}
+
+/* الشحن والسياسات */
+const sr=s=>`<div class="row"><input placeholder="المحافظة" value="${esc(s.governorate)}"><input placeholder="السعر" type="number" value="${esc(s.fee)}"><input placeholder="مدة التوصيل (2-3 أيام)" value="${esc(s.days)}"></div>`;
+function vShip(){$('#v').innerHTML=`<div class="box" id="sl">${ship.map(sr).join('')}</div><button class="btn" onclick="$('#sl').insertAdjacentHTML('beforeend',sr({}))">+ محافظة</button> <button class="btn p" onclick="saveShip()">حفظ الشحن</button>`}
 async function saveShip(){
-  const list=[...document.querySelectorAll('#sl .row')].map(r=>{const [g,f,d]=r.querySelectorAll('input');return{governorate:g.value.trim(),fee:f.value,days:d.value}}).filter(x=>x.governorate);
-  const r=await call({action:'saveShipping',list});alert(r.ok?'تم الحفظ':r.error);
+  const l=[...document.querySelectorAll('#sl .row')].map(r=>{const [g,f,d]=r.querySelectorAll('input');return{governorate:g.value.trim(),fee:f.value,days:d.value}}).filter(x=>x.governorate);
+  const r=await call({action:'saveShipping',list:l});alert(r.ok?'تم الحفظ':r.error);
 }
-function vSet(){
-  $('#v').innerHTML=`<div class="box"><label>سياسة الاستبدال والاسترجاع (بتظهر في القائمة الجانبية)</label><textarea id="pol" rows="10" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit">${set.policy||''}</textarea><br><br><button class="btn p" onclick="saveSet()">حفظ</button></div>`;
-}
+function vSet(){$('#v').innerHTML=`<div class="box"><label>سياسة الاستبدال والاسترجاع (بتظهر في القائمة الجانبية وصفحة المنتج)</label><textarea id="pol" rows="10">${esc(set.policy)}</textarea><br><br><button class="btn p" onclick="saveSet()">حفظ</button></div>`}
 async function saveSet(){const r=await call({action:'saveSettings',values:{policy:$('#pol').value}});alert(r.ok?'تم الحفظ':r.error)}
-function vOrders(){
-  $('#v').innerHTML=`<div class="box scroll"><table><tr><th>التاريخ</th><th>الطلب</th><th>المنتج</th><th>المقاس</th><th>اللون</th><th>الاسم</th><th>موبايل</th><th>المحافظة</th><th>العنوان</th><th>الإجمالي</th><th>كود مخفي</th><th>المخزن</th></tr>`+
-  orders.map(o=>`<tr><td>${new Date(o.date).toLocaleDateString('ar-EG')}</td><td>${o.orderCode}</td><td>${o.productCode}</td><td>${o.size}</td><td>${o.color||''}</td><td>${o.name}</td><td>${o.phone1}<br>${o.phone2}</td><td>${o.governorate}</td><td>${o.address}</td><td>${o.total}</td><td>${o.hiddenCode}</td><td>${o.warehouse}</td></tr>`).join('')+`</table></div>`;
-}
 pass?load():login();
 </script></body></html>
