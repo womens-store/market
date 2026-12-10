@@ -54,16 +54,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .drawer h3{margin:22px 0 8px;font-weight:600;font-size:15px}.drawer p{white-space:pre-wrap;line-height:1.9;font-size:13px;color:#444}
 .x{float:inline-end;background:none;border:0;font-size:28px;line-height:1}
 /* صفحة المنتج */
-function renderStrip(p,color){
-  const st=document.querySelector('#pp .strip');if(!st)return;
-  const all=imgs(p.images);let use=all.filter(x=>x.c&&x.c==String(color||'').trim());
-  if(!use.length)use=all;
-  st.dataset.n=use.length;
-  st.innerHTML=use.map(x=>`<img src="${img(x.id,1200)}" alt="${esc(p.name)}">`).join('');
-}
-function setColor(j,btn){
-  pg.color=list(pc.colors)[j];pick(btn);renderStrip(pc,pg.color);
-}
 #pp{position:fixed;inset:0;background:#fff;z-index:50;overflow:auto;display:none}#pp.open{display:block}
 #pp .strip{position:sticky;top:0;max-width:560px;margin:auto;max-height:78vh;z-index:1;cursor:default}
 #pp .det{position:relative;z-index:2;background:#fff;max-width:560px;margin:auto;padding:18px 18px 80px;min-height:90vh;border-radius:24px 24px 0 0}
@@ -135,6 +125,16 @@ Promise.all(['products','shipping','settings','offers'].map(a=>fetch(API+'?actio
  .then(([p,s,st,o])=>{P=p;S=s;ST=st;O=o;draw();route()}).catch(()=>$('#grid').textContent='...');
 function lang(){lg=lg=='ar'?'en':'ar';document.documentElement.lang=lg;document.documentElement.dir=lg=='ar'?'rtl':'ltr';draw();route()}
 
+function renderStrip(p,color){
+  const st=document.querySelector('#pp .strip');if(!st)return;
+  const all=imgs(p.images);let use=all.filter(x=>x.c&&x.c==String(color||'').trim());
+  if(!use.length)use=all;
+  st.dataset.n=use.length;
+  st.innerHTML=use.map(x=>`<img src="${img(x.id,1200)}" alt="${esc(p.name)}">`).join('');
+}
+function setColor(j,btn){
+  pg.color=list(pc.colors)[j];pick(btn);renderStrip(pc,pg.color);
+}
 function card(p){
   const ims=imgs(p.images);
   return `<div class="card"><div class="strip" data-n="${ims.length}" onscroll="dot(this)" onclick="location.hash='p-${esc(p.code)}'">${ims.map(i=>`<img loading="lazy" src="${img(i.id)}" alt="${esc(p.name)}">`).join('')}</div>
