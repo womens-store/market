@@ -2,6 +2,18 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>womens</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://drive.google.com">
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
+<script>
+const API='https://script.google.com/macros/s/AKfycbytoD06vgl4mLH20Is1yVeLSMyjzbVJJzlgPYx5t-EXs-kEZEcUVIAMvoz8zy785SYM/exec';
+const get=a=>fetch(API+'?action='+a).then(r=>{if(!r.ok)throw Error(a);return r.json()}).catch(()=>null);
+const catalogReady=get('products');
+const shippingReady=get('shipping');
+const settingsReady=get('settings');
+const offersReady=get('offers');
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Readex+Pro:wght@300;400;600&display=swap">
 <style>
 :root{--ink:#111;--br:#6b4a3a;--lbr:#a07d62;--line:#ece3db;--soft:#f7f2ee}
@@ -95,8 +107,8 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 <div class="modal" id="m"><div class="sheet" id="sheet"></div></div>
 
 <script>
-const API='https://script.google.com/macros/s/AKfycbytoD06vgl4mLH20Is1yVeLSMyjzbVJJzlgPYx5t-EXs-kEZEcUVIAMvoz8zy785SYM/exec';
-const img=(id,w=800)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
+const img=(id,w=800)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+const thumb=id=>img(id,Math.min(innerWidth,400)*devicePixelRatio>520?600:400);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -119,10 +131,28 @@ const hd=$('#hd'),sp=$('#sp');
 $('#bb').innerHTML='womens'.split('').map((c,i)=>`<span style="animation-delay:${i*.07}s">${c}</span>`).join('');
 function s3(){if(stg>=3)return;const D=sp.offsetHeight-56,y=scrollY;stg=3;hd.className='s3';sp.style.height='56px';scrollTo(0,Math.max(0,y-D))}
 if(location.hash.startsWith('#p-')||sessionStorage.getItem('wi')){stg=3;hd.className='s3';sp.style.height='56px'}
-else{document.body.style.overflow='hidden';setTimeout(()=>{stg=2;hd.className='s2';document.body.style.overflow='';sessionStorage.setItem('wi',1)},1800)}
+else{document.body.style.overflow='hidden';setTimeout(()=>{stg=2;hd.className='s2';document.body.style.overflow='';sessionStorage.setItem('wi',1)},850)}
 
-Promise.all(['products','shipping','settings','offers'].map(a=>fetch(API+'?action='+a).then(r=>r.json())))
- .then(([p,s,st,o])=>{P=p;S=s;ST=st;O=o;draw();route()}).catch(()=>$('#grid').textContent='...');
+let initialCatalog=true, shippingLoaded=false, offersLoaded=false;
+function loadThumb(el){if(el?.dataset.thumb){el.src=el.dataset.thumb;delete el.dataset.thumb}}
+const nearCards=new IntersectionObserver(entries=>entries.forEach(({isIntersecting,target})=>{
+  if(isIntersecting){loadThumb(target.querySelector('img'));nearCards.unobserve(target)}
+}),{rootMargin:'140px 0px'});
+function updatePolicy(){
+  $('#pol').textContent=ST.policy||'';
+  const details=$('#pp .pp-policy');if(details)details.textContent=ST.policy||'';
+}
+function feature(){const f=O.find(isF);$('#feat').innerHTML=f?offerCard(f):''}
+catalogReady.then(p=>{
+  if(!Array.isArray(p)){$('#grid').textContent=lg==='ar'?'تعذّر تحميل المنتجات. أعد تحميل الصفحة.':'Could not load products. Reload the page.';return}
+  P=p;draw();route();initialCatalog=false;
+});
+settingsReady.then(st=>{if(st){ST=st;updatePolicy()}});
+shippingReady.then(s=>{if(Array.isArray(s)){S=s;shippingLoaded=true}});
+Promise.all([catalogReady,offersReady]).then(([,o])=>{
+  offersLoaded=true;if(Array.isArray(o))O=o;
+  feature();if(cat==='OFFERS')draw();
+});
 function lang(){lg=lg=='ar'?'en':'ar';document.documentElement.lang=lg;document.documentElement.dir=lg=='ar'?'rtl':'ltr';draw();route()}
 
 function renderStrip(p,color){
@@ -130,14 +160,15 @@ function renderStrip(p,color){
   const all=imgs(p.images);let use=all.filter(x=>x.c&&x.c==String(color||'').trim());
   if(!use.length)use=all;
   st.dataset.n=use.length;
-  st.innerHTML=use.map(x=>`<img src="${img(x.id,1200)}" alt="${esc(p.name)}">`).join('');
+  st.innerHTML=use.map((x,i)=>`<img ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async" src="${img(x.id,innerWidth<600?800:1200)}" alt="${esc(p.name)}">`).join('');
+  st.dataset.i=0;st.scrollLeft=0;
 }
 function setColor(j,btn){
   pg.color=list(pc.colors)[j];pick(btn);renderStrip(pc,pg.color);
 }
-function card(p){
+function card(p,k){
   const ims=imgs(p.images);
-  return `<div class="card"><div class="strip" data-n="${ims.length}" onscroll="dot(this)" onclick="location.hash='p-${esc(p.code)}'">${ims.map(i=>`<img loading="lazy" src="${img(i.id)}" alt="${esc(p.name)}">`).join('')}</div>
+  return `<div class="card"><div class="strip" data-n="${ims.length}" onscroll="dot(this)" onclick="location.hash='p-${esc(p.code)}'">${ims.map((i,j)=>`<img decoding="async" ${initialCatalog&&k===0&&j===0&&!location.hash?`src="${thumb(i.id)}" fetchpriority="high"`:`data-thumb="${thumb(i.id)}"`} alt="${esc(p.name)}">`).join('')}</div>
   <div class="dts">${ims.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
   <div class="info"><div class="code">${esc(p.code)}</div><div class="name" onclick="location.hash='p-${esc(p.code)}'">${esc(p.name)}</div>
   <div>${p.sale?`<span class="sale">${egp(p.sale)}</span><span class="old">${egp(p.price)}</span>`:egp(p.price)}</div>
@@ -147,7 +178,7 @@ function offerCard(o){
   const ps=list(o.codes).map(c=>P.find(p=>p.code==c)).filter(Boolean);if(!ps.length)return'';
   const sum=ps.reduce((a,p)=>a+(Number(p.sale)||Number(p.price)),0);
   return `<div class="ocard">${o.badge?`<span class="badge">${esc(o.badge)}</span>`:''}
-  <div class="pair">${ps.map(p=>`<img src="${img((imgs(p.images)[0]||{}).id,500)}" alt="">`).join('<b>+</b>')}</div>
+  <div class="pair">${ps.map(p=>`<img loading="lazy" decoding="async" src="${img((imgs(p.images)[0]||{}).id,500)}" alt="">`).join('<b>+</b>')}</div>
   <div class="oname">${esc(o.title)}</div><div class="onames">${ps.map(p=>esc(p.name)).join(' + ')}</div>
   <div><span class="sale">${egp(o.price)}</span>${sum>o.price?`<span class="old">${egp(sum)}</span>`:''}</div>
   <button class="buy" onclick="openO(null,'${esc(o.id)}')">${t('buyO')}</button></div>`;
@@ -155,18 +186,18 @@ function offerCard(o){
 function setCat(c){cat=c;q='';$('#q').value='';L('menu',0);s3();draw();scrollTo(0,0)}
 function draw(){
   $('#lg').textContent=lg=='ar'?'EN':'ع';$('#q').placeholder=t('search');
-  $('#pt').textContent=t('pol');$('#pol').textContent=ST.policy||'';
-  const f=O.find(isF);$('#feat').innerHTML=f?offerCard(f):'';
+  $('#pt').textContent=t('pol');updatePolicy();feature();
   $('#nav').innerHTML=['ALL',...CATS,'OFFERS'].map(c=>`<button class="nv ${c==cat?'on':''}" onclick="setCat('${c}')">${cl(c)}</button>`).join('');
   const s=q.trim().toLowerCase();let h;
   if(s){const r=P.filter(p=>(p.name+' '+p.code).toLowerCase().includes(s));h=r.map(card).join('')}
-  else if(cat=='OFFERS'){h=O.filter(o=>!isF(o)).map(offerCard).join('')}
+  else if(cat=='OFFERS'){h=offersLoaded?O.filter(o=>!isF(o)).map(offerCard).join(''):(lg==='ar'?'جاري تحميل العروض…':'Loading offers…')}
   else h=P.filter(p=>cat=='ALL'||p.category==cat).map(card).join('');
   $('#ttl').innerHTML=!s&&cat!='ALL'?`<div class="ttl"><span>${cl(cat)}</span><button onclick="setCat('ALL')">×</button></div>`:'';
-  $('#grid').innerHTML=h||t('empty');scrollImgs();
+  nearCards.disconnect();$('#grid').innerHTML=h||t('empty');
+  $('#grid').querySelectorAll('.strip').forEach(el=>nearCards.observe(el));scrollImgs();
 }
-function dot(el){const i=Math.round(Math.abs(el.scrollLeft)/el.clientWidth);if(el.nextElementSibling)[...el.nextElementSibling.children].forEach((d,k)=>d.classList.toggle('on',k==i))}
-function setI(s,i){if(+s.dataset.i===i)return;s.dataset.i=i;s.scrollTo({left:i*s.clientWidth,behavior:'smooth'})}
+function dot(el){const i=Math.round(Math.abs(el.scrollLeft)/el.clientWidth);loadThumb(el.children[i]);if(el.nextElementSibling?.classList.contains('dts'))[...el.nextElementSibling.children].forEach((d,k)=>d.classList.toggle('on',k==i))}
+function setI(s,i){loadThumb(s.children[i]);if(+s.dataset.i===i)return;s.dataset.i=i;s.scrollTo({left:i*s.clientWidth,behavior:'smooth'})}
 function scrollImgs(){const h=innerHeight;document.querySelectorAll('.grid .strip').forEach(s=>{const n=+s.dataset.n;if(n<2)return;const r=s.getBoundingClientRect();if(r.bottom<0||r.top>h)return;setI(s,Math.min(n-1,Math.floor(Math.min(.999,Math.max(0,(h-r.top)/(h+r.height)))*n)))})}
 addEventListener('scroll',()=>{if(stg==2&&scrollY>8)s3();scrollImgs()},{passive:true});
 $('#pp').addEventListener('scroll',e=>{const pp=e.target,s=pp.querySelector('.strip');if(!s)return;const n=+s.dataset.n,m=pp.scrollHeight-pp.clientHeight;if(n>1&&m>0)setI(s,Math.min(n-1,Math.floor(pp.scrollTop/m*n)))},{passive:true});
@@ -177,20 +208,27 @@ function route(){
   const c=location.hash.startsWith('#p-')&&decodeURIComponent(location.hash.slice(3)),p=c&&P.find(x=>x.code==c);
   if(!p){$('#pp').classList.remove('open');return}
   pc=p;L('menu',0);pg={size:'',color:list(p.colors)[0]||''};
-  const ims=imgs(p.images),cs=list(p.colors),ss=list(p.sizes);
+  const cs=list(p.colors),ss=list(p.sizes);
   $('#pp').innerHTML=`<button class="pb" onclick="history.back()">${lg=='ar'?'›':'‹'}</button>
-  <div class="strip" data-n="${ims.length}" onscroll="dot(this)">${ims.map(i=>`<img src="${img(i.id,1200)}" alt="${esc(p.name)}">`).join('')}</div>
+  <div class="strip" onscroll="dot(this)"></div>
   <div class="det"><div class="code">${esc(p.code)}</div><h2 style="margin:4px 0;font-weight:600">${esc(p.name)}</h2>
   <div style="font-size:18px">${p.sale?`<span class="sale">${egp(p.sale)}</span><span class="old">${egp(p.price)}</span>`:egp(p.price)}</div>
   ${cs.length?`<label>${t('color')}</label><div class="chips">${cs.map((c,j)=>`<button class="${j?'':'on'}" onclick="setColor(${j},this)"><i class="sw" style="background:${sw(c)}"></i>${esc(c)}</button>`).join('')}</div>`:''}
   ${ss.length?`<label>${t('size')}</label><div class="chips">${ss.map((s,j)=>`<button onclick="pg.size=list(pc.sizes)[${j}];pick(this)">${esc(s)}</button>`).join('')}</div>`:''}
   <button class="btn" onclick="openO('${esc(p.code)}',null,pg)">${t('buy')}</button>
-  <h3 style="margin-top:28px;font-size:15px">${t('pol')}</h3><p style="white-space:pre-wrap;line-height:1.9;font-size:13px;color:#444">${esc(ST.policy||'')}</p></div>`;
+  <h3 style="margin-top:28px;font-size:15px">${t('pol')}</h3><p class="pp-policy" style="white-space:pre-wrap;line-height:1.9;font-size:13px;color:#444">${esc(ST.policy||'')}</p></div>`;
   $('#pp').classList.add('open');$('#pp').scrollTop=0;renderStrip(p,pg.color);
 }
 
 /* الطلب */
-function openO(code,offerId,pre){
+async function openO(code,offerId,pre){
+  if(!shippingLoaded){
+    const s=await shippingReady;
+    if(!Array.isArray(s)){
+      $('#sheet').innerHTML=`<button class="x" onclick="L('m',0)">×</button><p>${t('fail')}</p>`;L('m',1);return;
+    }
+    S=s;shippingLoaded=true;
+  }
   if(offerId){const o=O.find(x=>x.id==offerId);cur={items:list(o.codes).map(c=>P.find(p=>p.code==c)).filter(Boolean),offer:o,price:Number(o.price),title:o.title}}
   else{const p=P.find(x=>x.code==code);cur={items:[p],offer:null,price:Number(p.sale)||Number(p.price),title:p.name+' — '+p.code}}
   sel=cur.items.map(p=>({size:(pre&&pre.size)||'',color:(pre&&pre.color)||list(p.colors)[0]||''}));
