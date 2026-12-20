@@ -14,7 +14,11 @@ const CATALOG='catalog.json',CKEY='womens.catalog.v2';
 const catFetch=fetch(CATALOG,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
 function catCached(){try{const c=JSON.parse(localStorage.getItem(CKEY));if(c&&Array.isArray(c.products)&&c.products.length)return c}catch(e){}return null}
 function catSave(c){try{localStorage.setItem(CKEY,JSON.stringify(c))}catch(e){}}
-const sig=c=>{const a=(c&&c.products)||[];let h=2166136261,i=a.length;while(i--){const s=a[i].code+':'+a[i].price+':'+a[i].sale;for(let j=0;j<s.length;j++){h^=s.charCodeAt(j);h=Math.imul(h,16777619)}}return a.length+'.'+(h>>>0)};
+const sig=c=>{const a=(c&&c.products)||[];let h=2166136261;
+  const feed=s=>{for(let j=0;j<s.length;j++){h^=s.charCodeAt(j);h=Math.imul(h,16777619)}};
+  for(let i=a.length;i--;){const p=a[i];feed(p.code+'\u0001'+p.price+'\u0001'+p.sale+'\u0001'+p.name+'\u0001'+p.images+'\u0001'+p.colors+'\u0001'+p.sizes)}
+  feed(JSON.stringify(c.shipping||[])+'\u0001'+((c.settings&&c.settings.policy)||'')+'\u0001'+JSON.stringify(c.offers||[]));
+  return a.length+'.'+(h>>>0)};
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Readex+Pro:wght@300;400;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Readex+Pro:wght@300;400;600&display=swap"></noscript>
@@ -144,7 +148,10 @@ else{document.body.style.overflow='hidden';setTimeout(()=>{stg=2;hd.className='s
 let initialCatalog=true, shippingLoaded=false, offersLoaded=false, catSig='';
 function applyCatalog(c){
   if(!c||!Array.isArray(c.products)||!c.products.length)return false;
-  const s=sig(c);if(s===catSig&&P.length)return true;catSig=s;
+  const s=sig(c);if(s===catSig&&P.length)return true;
+  /* لو العميل بدأ يتصفح، مش بنعيد رسم الصفحة تحته — البيانات الأحدث بتتحفظ وتظهر في الزيارة الجاية */
+  if(P.length&&(scrollY>120||location.hash.startsWith('#p-')||$('#m').classList.contains('open')||$('#saved-panel').classList.contains('open')))return false;
+  catSig=s;
   P=c.products;
   if(Array.isArray(c.shipping)&&c.shipping.length){S=c.shipping;shippingLoaded=true}
   if(c.settings&&typeof c.settings==='object'){ST=c.settings;updatePolicy()}
