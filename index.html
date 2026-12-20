@@ -3,18 +3,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>womens</title>
 <link rel="preconnect" href="https://script.google.com">
-<link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preconnect" href="https://drive.google.com">
 <link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
 const API='https://script.google.com/macros/s/AKfycbytoD06vgl4mLH20Is1yVeLSMyjzbVJJzlgPYx5t-EXs-kEZEcUVIAMvoz8zy785SYM/exec';
 const get=a=>fetch(API+'?action='+a).then(r=>{if(!r.ok)throw Error(a);return r.json()}).catch(()=>null);
-const catalogReady=get('products');
-const shippingReady=get('shipping');
-const settingsReady=get('settings');
-const offersReady=get('offers');
+/* الكتالوج: نسخة ثابتة على نفس النطاق (catalog.json بتتحدث من نفس الشيت) + آخر نسخة على الجهاز،
+   والأحدث من الشيت في الخلفية — عشان الصفحة ترسم على طول بدل ما تستنى سكريبت جوجل. */
+const CATALOG='catalog.json',CKEY='womens.catalog.v2';
+const catFetch=fetch(CATALOG,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+function catCached(){try{const c=JSON.parse(localStorage.getItem(CKEY));if(c&&Array.isArray(c.products)&&c.products.length)return c}catch(e){}return null}
+function catSave(c){try{localStorage.setItem(CKEY,JSON.stringify(c))}catch(e){}}
+const sig=c=>{const a=(c&&c.products)||[];let h=2166136261,i=a.length;while(i--){const s=a[i].code+':'+a[i].price+':'+a[i].sale;for(let j=0;j<s.length;j++){h^=s.charCodeAt(j);h=Math.imul(h,16777619)}}return a.length+'.'+(h>>>0)};
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Readex+Pro:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Readex+Pro:wght@300;400;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Readex+Pro:wght@300;400;600&display=swap"></noscript>
 <style>
 :root{--ink:#111;--br:#6b4a3a;--lbr:#a07d62;--line:#ece3db;--soft:#f7f2ee}
 *{box-sizing:border-box;margin:0}
@@ -111,8 +114,9 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 <div class="modal" id="m"><div class="sheet" id="sheet"></div></div>
 
 <script>
-const img=(id,w=800)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
-const thumb=id=>img(id,Math.min(innerWidth,400)*devicePixelRatio>520?600:400);
+/* lh3 مباشرة: نفس الصور بدون قفزة إعادة التوجيه من drive.google.com */
+const img=(id,w=800)=>`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
+const thumb=id=>img(id,innerWidth<600?500:600);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -137,25 +141,41 @@ function s3(){if(stg>=3)return;const D=sp.offsetHeight-56,y=scrollY;stg=3;hd.cla
 if(location.hash.startsWith('#p-')||sessionStorage.getItem('wi')){stg=3;hd.className='s3';sp.style.height='56px'}
 else{document.body.style.overflow='hidden';setTimeout(()=>{stg=2;hd.className='s2';document.body.style.overflow='';sessionStorage.setItem('wi',1)},850)}
 
-let initialCatalog=true, shippingLoaded=false, offersLoaded=false;
+let initialCatalog=true, shippingLoaded=false, offersLoaded=false, catSig='';
+function applyCatalog(c){
+  if(!c||!Array.isArray(c.products)||!c.products.length)return false;
+  const s=sig(c);if(s===catSig&&P.length)return true;catSig=s;
+  P=c.products;
+  if(Array.isArray(c.shipping)&&c.shipping.length){S=c.shipping;shippingLoaded=true}
+  if(c.settings&&typeof c.settings==='object'){ST=c.settings;updatePolicy()}
+  O=Array.isArray(c.offers)?c.offers:[];offersLoaded=true;
+  draw();route();initialCatalog=false;
+  return true;
+}
+function liveLoad(){Promise.all([get('products'),get('shipping'),get('settings'),get('offers')]).then(([p,s,st,o])=>{
+  if(!Array.isArray(p))return;
+  const c={products:p,shipping:Array.isArray(s)?s:[],settings:st||{},offers:Array.isArray(o)?o:[]};
+  catSave(c);applyCatalog(c);
+})}
 function loadThumb(el){if(el?.dataset.thumb){el.src=el.dataset.thumb;delete el.dataset.thumb}}
+const visibleStrips=new Set();
 const nearCards=new IntersectionObserver(entries=>entries.forEach(({isIntersecting,target})=>{
-  if(isIntersecting){loadThumb(target.querySelector('img'));nearCards.unobserve(target)}
+  if(isIntersecting){visibleStrips.add(target);loadThumb(target.querySelector('img'))}
+  else visibleStrips.delete(target);
 }),{rootMargin:'140px 0px'});
 function updatePolicy(){
   $('#pol').textContent=ST.policy||'';
   const details=$('#pp .pp-policy');if(details)details.textContent=ST.policy||'';
 }
 function feature(){const f=O.find(isF);$('#feat').innerHTML=f?offerCard(f):''}
-catalogReady.then(p=>{
-  if(!Array.isArray(p)){$('#grid').textContent=lg==='ar'?'تعذّر تحميل المنتجات. أعد تحميل الصفحة.':'Could not load products. Reload the page.';return}
-  P=p;draw();route();initialCatalog=false;
-});
-settingsReady.then(st=>{if(st){ST=st;updatePolicy()}});
-shippingReady.then(s=>{if(Array.isArray(s)){S=s;shippingLoaded=true}});
-Promise.all([catalogReady,offersReady]).then(([,o])=>{
-  offersLoaded=true;if(Array.isArray(o))O=o;
-  feature();if(cat==='OFFERS')draw();
+/* الترتيب: آخر نسخة على الجهاز فورًا، بعدها النسخة الثابتة، وفي الخلفية الأحدث من الشيت */
+Promise.resolve().then(()=>{
+  const c0=catCached();if(c0)applyCatalog(c0);
+  catFetch.then(c=>{
+    if(c){applyCatalog(c);catSave(c)}
+    else if(!P.length)setTimeout(()=>{if(!P.length)$('#grid').textContent=lg==='ar'?'تعذّر تحميل المنتجات. أعد تحميل الصفحة.':'Could not load products. Reload the page.'},4000);
+  });
+  liveLoad();
 });
 function lang(){lg=lg=='ar'?'en':'ar';document.documentElement.lang=lg;document.documentElement.dir=lg=='ar'?'rtl':'ltr';draw();route()}
 
@@ -188,22 +208,43 @@ function offerCard(o){
   <button class="buy" onclick="openO(null,'${esc(o.id)}')">${t('buyO')}</button></div>`;
 }
 function setCat(c){cat=c;q='';$('#q').value='';L('menu',0);s3();draw();scrollTo(0,0)}
+let drawSeq=0;
 function draw(){
   $('#lg').textContent=lg=='ar'?'EN':'ع';$('#q').placeholder=t('search');$('#saved-menu').textContent=svt('title');
   $('#pt').textContent=t('pol');updatePolicy();feature();
   $('#nav').innerHTML=['ALL',...CATS,'OFFERS'].map(c=>`<button class="nv ${c==cat?'on':''}" onclick="setCat('${c}')">${cl(c)}</button>`).join('');
-  const s=q.trim().toLowerCase();let h;
-  if(s){const r=P.filter(p=>(p.name+' '+p.code).toLowerCase().includes(s));h=r.map(card).join('')}
-  else if(cat=='OFFERS'){h=offersLoaded?O.filter(o=>!isF(o)).map(offerCard).join(''):(lg==='ar'?'جاري تحميل العروض…':'Loading offers…')}
-  else h=P.filter(p=>cat=='ALL'||p.category==cat).map(card).join('');
+  const s=q.trim().toLowerCase();let items;
+  if(s)items=P.filter(p=>(p.name+' '+p.code).toLowerCase().includes(s)).map(p=>({p}));
+  else if(cat=='OFFERS')items=offersLoaded?O.filter(o=>!isF(o)).map(o=>({o})):[];
+  else items=P.filter(p=>cat=='ALL'||p.category==cat).map(p=>({p}));
   $('#ttl').innerHTML=!s&&cat!='ALL'?`<div class="ttl"><span>${cl(cat)}</span><button onclick="setCat('ALL')">×</button></div>`:'';
-  nearCards.disconnect();$('#grid').innerHTML=h||t('empty');
-  $('#grid').querySelectorAll('.strip').forEach(el=>nearCards.observe(el));scrollImgs();
+  const g=$('#grid'),seq=++drawSeq;
+  nearCards.disconnect();visibleStrips.clear();
+  if(!items.length){g.innerHTML=cat=='OFFERS'&&!offersLoaded?(lg==='ar'?'جاري تحميل العروض…':'Loading offers…'):t('empty');return}
+  /* أول دفعة ترسم في أول فريم، والباقي بيتضاف على دفعات صغيرة عشان الصفحة تبقى قابلة للاستخدام على طول */
+  let i=0;g.innerHTML='';
+  const CHUNK=12;
+  const pump=()=>{
+    if(seq!==drawSeq)return;
+    const t0=performance.now();
+    while(i<items.length&&(i===0||performance.now()-t0<8)){
+      const to=Math.min(i+CHUNK,items.length),box=document.createElement('div');
+      box.innerHTML=items.slice(i,to).map((x,j)=>x.o?offerCard(x.o):card(x.p,i+j)).join('');
+      const added=[];
+      while(box.firstChild){const el=box.firstChild;g.appendChild(el);added.push(el)}
+      for(const el of added){const st=el.querySelector&&el.querySelector('.strip');if(st)nearCards.observe(st)}
+      i=to;
+    }
+    scrollImgs();
+    if(i<items.length)requestAnimationFrame(pump);
+  };
+  requestAnimationFrame(pump);
 }
 function dot(el){const i=Math.round(Math.abs(el.scrollLeft)/el.clientWidth);loadThumb(el.children[i]);if(el.nextElementSibling?.classList.contains('dts'))[...el.nextElementSibling.children].forEach((d,k)=>d.classList.toggle('on',k==i))}
 function setI(s,i){loadThumb(s.children[i]);if(+s.dataset.i===i)return;s.dataset.i=i;s.scrollTo({left:i*s.clientWidth,behavior:'smooth'})}
-function scrollImgs(){const h=innerHeight;document.querySelectorAll('.grid .strip').forEach(s=>{const n=+s.dataset.n;if(n<2)return;const r=s.getBoundingClientRect();if(r.bottom<0||r.top>h)return;setI(s,Math.min(n-1,Math.floor(Math.min(.999,Math.max(0,(h-r.top)/(h+r.height)))*n)))})}
-addEventListener('scroll',()=>{if(stg==2&&scrollY>8)s3();scrollImgs()},{passive:true});
+function scrollImgs(){const h=innerHeight;for(const s of visibleStrips){const n=+s.dataset.n;if(n<2)continue;const r=s.getBoundingClientRect();if(r.bottom<0||r.top>h)continue;setI(s,Math.min(n-1,Math.floor(Math.min(.999,Math.max(0,(h-r.top)/(h+r.height)))*n)))}}
+let sTick=0;
+addEventListener('scroll',()=>{if(stg==2&&scrollY>8)s3();if(!sTick)sTick=requestAnimationFrame(()=>{sTick=0;scrollImgs()})},{passive:true});
 $('#pp').addEventListener('scroll',e=>{const pp=e.target,s=pp.querySelector('.strip');if(!s)return;const n=+s.dataset.n,m=pp.scrollHeight-pp.clientHeight;if(n>1&&m>0)setI(s,Math.min(n-1,Math.floor(pp.scrollTop/m*n)))},{passive:true});
 addEventListener('hashchange',route);
 
