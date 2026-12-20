@@ -49,6 +49,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ttl{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:6px auto 0;padding:0 16px;font-size:20px;font-weight:300}
 .ttl button{background:var(--soft);border:0;border-radius:999px;width:34px;height:34px;font-size:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:12px 16px 40px;max-width:1100px;margin:auto}
+/* شريط الفلتر */
+.fbar{position:sticky;top:56px;z-index:30;display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.fbar::-webkit-scrollbar{display:none}
+.fbar button{flex:0 0 auto;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;white-space:nowrap;scroll-snap-align:start}
+.fbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .card{background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
 .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;direction:ltr;aspect-ratio:3/4;cursor:pointer}
 .strip::-webkit-scrollbar{display:none}
@@ -106,6 +111,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
     <p class="tg">Where every woman finds her signature style — dresses, shoes &amp; accessories, curated with love and designed to make you feel beautiful, confident and unmistakably you</p></div>
 </div>
 <div id="sp"></div>
+<div class="fbar" id="fbar" aria-label="فلتر النوع"></div>
 <div id="ttl"></div>
 <main class="grid" id="grid"></main>
 
@@ -131,6 +137,30 @@ const CATS=['ملابس','أطفال','أحذية','إكسسوارات'],CEN={'�
 const TX={ar:{all:'الكل',offers:'العروض',buy:'شراء',buyO:'اطلب العرض',pol:'سياسة الاستبدال والاسترجاع',color:'اللون',size:'المقاس',name:'الاسم',p1:'رقم الموبايل',p2:'رقم موبايل آخر',gov:'المحافظة',pick:'اختاري المحافظة',addr:'العنوان بالتفصيل',done:'تم',prod:'المنتج',ship:'الشحن',tot:'الإجمالي',del:'التوصيل خلال',miss:'من فضلك أكملي كل البيانات واختاري المقاس واللون',sending:'جاري إرسال الطلب...',fail:'حصلت مشكلة، حاولي مرة أخرى',inv:'فاتورة الطلب',oc:'رقم الطلب',cur:' ج.م',empty:'لا يوجد منتجات هنا',search:'ابحثي عن منتج...',print:'طباعة / حفظ PDF',close:'إغلاق',phone:'الموبايل',date:'التاريخ',ad:'العنوان',item:'المنتج'},
  en:{all:'All',offers:'Offers',buy:'Buy',buyO:'Get the offer',pol:'Return & Exchange Policy',color:'Color',size:'Size',name:'Name',p1:'Phone number',p2:'Second phone number',gov:'Governorate',pick:'Choose governorate',addr:'Full address',done:'Done',prod:'Product',ship:'Shipping',tot:'Total',del:'Delivery within',miss:'Please fill everything and choose size and color',sending:'Sending your order...',fail:'Something went wrong, try again',inv:'Order invoice',oc:'Order no.',cur:' EGP',empty:'No products here',search:'Search products...',print:'Print / Save PDF',close:'Close',phone:'Phone',date:'Date',ad:'Address',item:'Item'}};
 let lg='ar',P=[],O=[],S=[],ST={},cat='ALL',q='',cur=null,sel=[],pc=null,pg={size:'',color:''},stg=1;
+/* فلتر النوع: بيتحسب من أسماء المنتجات نفسها، مش من تخمين */
+const TYPES=[['بيجامات',/بيجام|بجام/],['قمصان نوم',/قميص/],['لانجري',/لانج|بيبي ?دول|سوتيان|بادي ?سوت/],['دريسات',/فستان|دريس|اورجانزا|سواريه/],['كاش',/كاش/],['روب',/روب/],['أطقم',/طقم|سوت|توينز/],['تريننج',/تريننج|ترنج|سلوبت/],['عبايات',/عباي|اسدال/],['بالطو وجاكيت',/بالطو|جاكيت|بلوفر|كارديجان|فيست/]];
+const OTHER='أخرى',TKEY='womens.type.v1';
+const tnorm=v=>String(v||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064b-\u0652\u0640]/g,'');
+const typeOf=n=>{const x=tnorm(n);for(const[l,re]of TYPES)if(re.test(x))return l;return OTHER};
+let TMAP=new Map(),TCOUNT={},ftype=(()=>{try{return localStorage.getItem(TKEY)||''}catch(e){return''}})();
+function buildTypes(){
+  TMAP=new Map();TCOUNT={};
+  for(const p of P){const t=typeOf(p.name);TMAP.set(String(p.code),t);TCOUNT[t]=(TCOUNT[t]||0)+1}
+  if(ftype&&!TCOUNT[ftype])ftype='';
+  renderBar();
+}
+function renderBar(){
+  const bar=$('#fbar');if(!bar)return;
+  const labels=[...TYPES.map(t=>t[0]),OTHER].filter(l=>TCOUNT[l]);
+  bar.innerHTML=[['','الكل'],...labels.map(l=>[l,l])].map(([v,l])=>`<button type="button" class="${ftype==v?'on':''}" aria-pressed="${ftype==v}" onclick="setType('${esc(v)}')">${esc(l)}</button>`).join('');
+}
+function setType(t){
+  ftype=t;
+  try{t?localStorage.setItem(TKEY,t):localStorage.removeItem(TKEY)}catch(e){}
+  q='';$('#q').value='';renderBar();draw();
+  const bar=$('#fbar');
+  if(bar&&scrollY>0){const y=bar.getBoundingClientRect().top+scrollY-56;if(scrollY>y+4)scrollTo(0,Math.max(0,y))}
+}
 const t=k=>TX[lg][k],egp=n=>Number(n).toLocaleString(lg=='ar'?'ar-EG':'en')+t('cur');
 const cl=c=>c=='ALL'?t('all'):c=='OFFERS'?t('offers'):lg=='en'?CEN[c]||c:c;
 const L=(id,o)=>$('#'+id).classList.toggle('open',!!o);
@@ -152,7 +182,7 @@ function applyCatalog(c){
   /* لو العميل بدأ يتصفح، مش بنعيد رسم الصفحة تحته — البيانات الأحدث بتتحفظ وتظهر في الزيارة الجاية */
   if(P.length&&(scrollY>120||location.hash.startsWith('#p-')||$('#m').classList.contains('open')||$('#saved-panel').classList.contains('open')))return false;
   catSig=s;
-  P=c.products;
+  P=c.products;buildTypes();
   if(Array.isArray(c.shipping)&&c.shipping.length){S=c.shipping;shippingLoaded=true}
   if(c.settings&&typeof c.settings==='object'){ST=c.settings;updatePolicy()}
   O=Array.isArray(c.offers)?c.offers:[];offersLoaded=true;
@@ -214,20 +244,24 @@ function offerCard(o){
   <div><span class="sale">${egp(o.price)}</span>${sum>o.price?`<span class="old">${egp(sum)}</span>`:''}</div>
   <button class="buy" onclick="openO(null,'${esc(o.id)}')">${t('buyO')}</button></div>`;
 }
-function setCat(c){cat=c;q='';$('#q').value='';L('menu',0);s3();draw();scrollTo(0,0)}
+function setCat(c){cat=c;q='';ftype='';try{localStorage.removeItem(TKEY)}catch(e){}renderBar();$('#q').value='';L('menu',0);s3();draw();scrollTo(0,0)}
 let drawSeq=0;
 function draw(){
   $('#lg').textContent=lg=='ar'?'EN':'ع';$('#q').placeholder=t('search');$('#saved-menu').textContent=svt('title');
   $('#pt').textContent=t('pol');updatePolicy();feature();
   $('#nav').innerHTML=['ALL',...CATS,'OFFERS'].map(c=>`<button class="nv ${c==cat?'on':''}" onclick="setCat('${c}')">${cl(c)}</button>`).join('');
   const s=q.trim().toLowerCase();let items;
-  if(s)items=P.filter(p=>(p.name+' '+p.code).toLowerCase().includes(s)).map(p=>({p}));
+  const inType=p=>!ftype||(TMAP.get(String(p.code))||OTHER)==ftype;
+  if(s)items=P.filter(p=>inType(p)&&(cat=='ALL'||cat=='OFFERS'||p.category==cat)&&(p.name+' '+p.code).toLowerCase().includes(s)).map(p=>({p}));
   else if(cat=='OFFERS')items=offersLoaded?O.filter(o=>!isF(o)).map(o=>({o})):[];
-  else items=P.filter(p=>cat=='ALL'||p.category==cat).map(p=>({p}));
+  else items=P.filter(p=>(cat=='ALL'||p.category==cat)&&inType(p)).map(p=>({p}));
   $('#ttl').innerHTML=!s&&cat!='ALL'?`<div class="ttl"><span>${cl(cat)}</span><button onclick="setCat('ALL')">×</button></div>`:'';
   const g=$('#grid'),seq=++drawSeq;
   nearCards.disconnect();visibleStrips.clear();
-  if(!items.length){g.innerHTML=cat=='OFFERS'&&!offersLoaded?(lg==='ar'?'جاري تحميل العروض…':'Loading offers…'):t('empty');return}
+  if(!items.length){
+    g.innerHTML=cat=='OFFERS'&&!offersLoaded?(lg==='ar'?'جاري تحميل العروض…':'Loading offers…')
+      :(ftype?`<div style="grid-column:1/-1;text-align:center;padding:40px 10px"><p style="margin-bottom:14px">${lg==='ar'?`مفيش نتائج في «${esc(ftype)}»`:`No results in “${esc(ftype)}”`}</p><button class="buy" type="button" onclick="setType('')">${lg==='ar'?'اعرضي كل المنتجات':'Show all products'}</button></div>`:t('empty'));
+    return}
   /* أول دفعة ترسم في أول فريم، والباقي بيتضاف على دفعات صغيرة عشان الصفحة تبقى قابلة للاستخدام على طول */
   let i=0;g.innerHTML='';
   const CHUNK=12;
