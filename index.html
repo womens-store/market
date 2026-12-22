@@ -232,7 +232,9 @@ function setColor(j,btn){
 }
 const stockOf=p=>{const v=p&&p['المتاح'];if(v===''||v===null||v===undefined)return null;const n=Number(v);return Number.isFinite(n)&&n>=0?Math.floor(n):null};
 const isOut=p=>stockOf(p)===0;
-function stockLine(p){const n=stockOf(p);if(n===null)return'';if(n===0)return `<div class="stk out">${t('out')}</div>`;const num=n.toLocaleString(lg==='ar'?'ar-EG':'en');return `<div class="stk">${lg==='ar'?`${t('left')} ${num} ${n===1?'قطعة':'قطع'}`:`${t('left')} ${num} left`}</div>`}
+function stockLine(p){const n=stockOf(p);if(n===null)return'';if(n===0)return `<div class="stk out">${t('out')}</div>`;
+ if(lg==='ar'){if(n===1)return `<div class="stk">${t('left')} قطعة واحدة</div>`;if(n===2)return `<div class="stk">${t('left')} قطعتين</div>`;return `<div class="stk">${t('left')} ${n.toLocaleString('ar-EG')} ${n<=10?'قطع':'قطعة'}</div>`}
+ return `<div class="stk">${t('left')} ${n} ${n===1?'item':'items'} left</div>`}
 function buyBtn(code){const p=P.find(x=>x.code==code);return isOut(p)?`<button class="buy" disabled>${t('out')}</button>`:`<button class="buy" onclick="openO('${esc(code)}')">${t('buy')}</button>`}
 function card(p,k){
   const ims=imgs(p.images);
