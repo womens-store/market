@@ -69,12 +69,37 @@ function vOrders(st){
   const a=orders.filter(o=>(o.status||'new')==st);
   $('#v').innerHTML=a.length?a.map(o=>`<div class="box"><div class="between"><b>${esc(o.orderCode)}</b><small>${esc(o.date)}</small></div>
   <div>${esc(o.name)} — ${esc(o.governorate)}</div><div dir="ltr" style="text-align:right">${esc(o.phone1)}${o.phone2?' - '+esc(o.phone2):''}</div>
-  <div class="acts"><button class="btn" onclick="pickPh('${esc(o.orderCode)}','tel')">📞 اتصال</button><button class="btn" onclick="pickPh('${esc(o.orderCode)}','wa')">واتساب</button></div><div>${esc(o.product)} <small>(${esc([o.size,o.color].filter(Boolean).join(' / '))})</small></div>
+  <div class="acts"><button class="btn" onclick="pickPh('${esc(o.orderCode)}','tel')">📞 اتصال</button><button class="btn" onclick="pickPh('${esc(o.orderCode)}','wa')">واتساب</button></div><div class="acts"><button class="btn p" onclick="copyOrder('${esc(o.orderCode)}',this)">📋 نسخ رسالة الأوردر</button></div><div>${esc(o.product)} <small>(${esc([o.size,o.color].filter(Boolean).join(' / '))})</small></div>
   <div>الإجمالي <b>${esc(o.total)}</b> • عمولتي <b>${esc(o.commission)}</b></div>
   <div class="acts"><select onchange="setSt('${esc(o.orderCode)}',this.value)">${STS.map(([k,l])=>`<option value="${k}" ${k==st?'selected':''}>${l}</option>`).join('')}</select><button class="btn p" onclick="act('${esc(o.orderCode)}')">إجراء</button></div></div>`).join(''):'<div class="box">لا توجد طلبات</div>';
 }
 async function setSt(code,st){const r=await call({action:'setStatus',orderCode:code,status:st});if(r.error){alert(r.error);return}orders.find(o=>o.orderCode==code).status=st;show()}
 function wa(n){let d=String(n).replace(/\D/g,'');if(d.startsWith('00'))return d.slice(2);if(d.startsWith('0'))return '20'+d.slice(1);if(d.length==10&&d[0]=='1')return '20'+d;return d}
+function orderMsg(o){
+ const L=['أوردر جديد من موقع Women\'s',''];
+ L.push('كود: '+(o.orderCode||''));
+ if(o.date)L.push('التاريخ: '+o.date);
+ L.push('القطعة: '+(o.product||''));
+ if(o.color)L.push('اللون: '+o.color);
+ if(o.size)L.push('المقاس: '+o.size);
+ if(o.qty)L.push('الكمية: '+o.qty);
+ if(o.price)L.push('السعر: '+o.price);
+ if(o.shipping)L.push('الشحن: '+o.shipping);
+ if(o.total)L.push('الإجمالي: '+o.total);
+ L.push('');
+ if(o.name)L.push('الاسم: '+o.name);
+ const ph=[o.phone1,o.phone2].filter(Boolean).join(' / ');if(ph)L.push('الموبايل: '+ph);
+ if(o.governorate)L.push('المحافظة: '+o.governorate);
+ if(o.address)L.push('العنوان: '+o.address);
+ return L.join('\n');
+}
+function copyOrder(code,btn){
+ const o=orders.find(x=>x.orderCode==code);if(!o)return;
+ const txt=orderMsg(o);
+ const done=()=>{if(btn){const old=btn.textContent;btn.textContent='✅ اتنسخت';setTimeout(()=>btn.textContent=old,1600)}};
+ function fallback(){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){alert(txt)}document.body.removeChild(t)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback)}else fallback();
+}
 function pickPh(code,type){
   const o=orders.find(x=>x.orderCode==code),ns=[o.phone1,o.phone2].map(x=>String(x||'').trim()).filter(Boolean);
   const url=n=>type=='tel'?'tel:'+n.replace(/[^\d+]/g,''):'https://wa.me/'+wa(n);
