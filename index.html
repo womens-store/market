@@ -354,10 +354,13 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
  .modal{align-items:center}
 }
 @media print{body>*:not(#m){display:none!important}#m{position:static;background:none;display:block}.sheet{max-height:none;overflow:visible;padding:0;max-width:100%}.noprint{display:none!important}}
+.annx{border:0;background:none;color:inherit;font-size:16px;line-height:1;padding:0 4px;opacity:.75;cursor:pointer}
+#fsbar.off{display:none}
 </style></head>
 <body>
-<div class="ann">
-  <span>توصيل لكل المحافظات</span><i></i><span>الدفع عند الاستلام</span><i class="wide"></i><span class="wide">معاينة المنتج قبل الدفع</span>
+<div class="ann" id="fsbar">
+  <span>عرض رأس السنة — الشحن مجاني لأي أوردر ١٥٠٠ جنيه وأكتر</span>
+  <button class="annx" onclick="fbClose()" aria-label="إغلاق">×</button>
 </div>
 <header id="hd">
   <div class="hrow">
@@ -503,10 +506,100 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
 const imgs=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const k=x.split('|');return{id:k[0].trim(),c:(k[1]||'').trim()}});
 const money=n=>'LE '+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const SW={'اسود':'#141414','أسود':'#141414','ابيض':'#ffffff','أبيض':'#ffffff','اوف وايت':'#f4efe6','أوف وايت':'#f4efe6','بيج':'#e2d3bd','بني':'#6b4a3a','نبيتي':'#7b1e2b','برجاندي':'#7b1e2b','برجندي':'#7b1e2b','زيتي':'#5d6b3c','كحلي':'#1d2b4a','كحلى':'#1d2b4a','كشمير':'#cbb8a6','رمادي':'#9a9a9a','جملي':'#c2a878','لافندر':'#b9a6d6','كافيه':'#a98467','بيبي بلو':'#bcd8ea','لموني':'#e3d96f','احمر':'#c62828','أحمر':'#c62828','بترولي':'#2f6f7f','جينز':'#4a6b8a','بينك':'#e8a0b4','فوشيا':'#c2185b','موف':'#9c7bb0','لبني':'#bcd8ea','اخضر':'#4a7c59','نبيتي ':'#7b1e2b','سكري':'#f0e6d2','روز':'#d9a0a8'};
-const sw=c=>SW[String(c||'').trim()]||'#dcdcdc';
-const COL_EN={'اسود':'Black','أسود':'Black','ابيض':'White','أبيض':'White','اوف وايت':'Off-White','أوف وايت':'Off-White','بيج':'Beige','بني':'Brown','نبيتي':'Maroon','برجاندي':'Burgundy','برجندي':'Burgundy','برجامدي':'Burgundy','زيتي':'Olive','كحلي':'Navy','كحلى':'Navy','كشمير':'Camel','رمادي':'Grey','رومادي':'Grey','جملي':'Camel','لافندر':'Lavender','كافيه':'Coffee','بيبي بلو':'Baby Blue','لموني':'Lemon','احمر':'Red','أحمر':'Red','بترولي':'Petrol','جينز':'Denim','بينك':'Pink','فوشيا':'Fuchsia','موف':'Mauve','لبني':'Baby Blue','اخضر':'Green','اصفر':'Yellow','بنفسجي':'Purple','تيفاني':'Turquoise','سكري':'Cream','روز':'Rose','ميلانج':'Melange','سماوي':'Sky Blue','اورنج':'Orange','ذهبي':'Gold','فضي':'Silver','اسود وابيض':'Black & White'};
-const colEn=c=>COL_EN[String(c||'').trim()]||String(c||'').trim();
+const COLMAP={
+"اسود":["#141414","Black"],
+"أسود":["#141414","Black"],
+"الاسود":["#141414","Black"],
+"ابيض":["#fbfbfb","White"],
+"أبيض":["#fbfbfb","White"],
+"الابيض":["#fbfbfb","White"],
+"اوفوايت":["#f4efe6","Off-White"],
+"اوف وايت":["#f4efe6","Off-White"],
+"أوف وايت":["#f4efe6","Off-White"],
+"بيج":["#e2d3bd","Beige"],
+"بني":["#6b4a3a","Brown"],
+"بنيمحروق":["#7a4230","Burnt Brown"],
+"نبيتي":["#7b1e2b","Maroon"],
+"برجاندي":["#7b1e2b","Burgundy"],
+"برجندي":["#7b1e2b","Burgundy"],
+"برجامدي":["#7b1e2b","Burgundy"],
+"زيتي":["#5d6b3c","Olive"],
+"زيتي × مموه":["#6b6b45","Olive Camo"],
+"كحلي":["#1d2b4a","Navy"],
+"كحلى":["#1d2b4a","Navy"],
+"كشمير":["#cbb8a6","Camel"],
+"جملي":["#c2a878","Camel"],
+"رمادي":["#9a9a9a","Grey"],
+"رومادي":["#9a9a9a","Grey"],
+"رمادي غامق":["#5f5f5f","Dark Grey"],
+"لافندر":["#b9a6d6","Lavender"],
+"كافيه":["#a98467","Coffee"],
+"هافان":["#8a5a3b","Havana"],
+"برونز":["#9c6b3f","Bronze"],
+"بيبي بلو":["#bcd8ea","Baby Blue"],
+"لبني":["#bcd8ea","Baby Blue"],
+"سماوي":["#bcd8ea","Sky Blue"],
+"لموني":["#e3d96f","Lemon"],
+"احمر":["#c62828","Red"],
+"أحمر":["#c62828","Red"],
+"احمر غامق":["#8e1b1b","Dark Red"],
+"احمرغامق":["#8e1b1b","Dark Red"],
+"طوبي":["#a5462f","Brick"],
+"بتنجاني":["#6a3f6b","Eggplant"],
+"بترولي":["#2f6f7f","Petrol"],
+"جينز":["#4a6b8a","Denim"],
+"جنزاري":["#4a6b8a","Denim"],
+"جينزغامق":["#35506b","Dark Denim"],
+"جينزفاتح":["#7f9cb8","Light Denim"],
+"بينك":["#e8a0b4","Pink"],
+"بينك غامق":["#c9738c","Dark Pink"],
+"بينك فاتح":["#f2c2cf","Light Pink"],
+"بينك*فسفوري":["#ff5ea8","Neon Pink"],
+"فوشيا":["#c2185b","Fuchsia"],
+"زهري":["#e8b4c8","Rose Pink"],
+"روز":["#d9a0a8","Rose"],
+"موف":["#9c7bb0","Mauve"],
+"اخضر":["#4a7c59","Green"],
+"اخضر غامق":["#2f5a3d","Dark Green"],
+"منت جرين":["#9dc9a9","Mint Green"],
+"اصفر":["#e8c93a","Yellow"],
+"بنفسجي":["#6b4a8a","Purple"],
+"بنفسجي غامق":["#4a2f66","Dark Purple"],
+"ازرق":["#2f5f9e","Blue"],
+"ازرق فاتح":["#7fa8d9","Light Blue"],
+"ازرق غامق":["#1f3f6e","Dark Blue"],
+"تيفاني":["#7fd4cf","Turquoise"],
+"سكري":["#f0e6d2","Cream"],
+"ميلانج":["#b9b2a8","Melange"],
+"اورنج":["#e08a3c","Orange"],
+"أورنج":["#e08a3c","Orange"],
+"برتقالي":["#e08a3c","Orange"],
+"ذهبي":["#c9a227","Gold"],
+"فضي":["#b8bcc0","Silver"],
+"تايجر":["#d9a441","Tiger"],
+"Tiger":["#d9a441","Tiger"],
+"زيبرا":["#d8d8d8","Zebra"],
+"Zebra":["#d8d8d8","Zebra"],
+"أبيض × نمر":["#efe6d8","White x Tiger"],
+"أبيض × بينك":["#f3dfe4","White x Pink"],
+"اسود وابيض":["#3a3a3a","Black & White"]};
+const normCol=c=>String(c||'').trim().replace(/\s+/g,' ').replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064a').replace(/\*/g,'');
+const COLI={};Object.keys(COLMAP).forEach(k=>{COLI[normCol(k)]=COLMAP[k]});
+const HUES=[['\u0628\u0646\u0641\u0633\u062c\u064a','#6b4a8a'],['\u0628\u0631\u062a\u0642\u0627\u0644\u064a','#e08a3c'],['\u0627\u0648\u0631\u0646\u062c','#e08a3c'],['\u062a\u0631\u0643\u0648\u0627\u0632','#7fd4cf'],['\u0627\u0632\u0631\u0642','#2f5f9e'],['\u0627\u062e\u0636\u0631','#4a7c59'],['\u0627\u0635\u0641\u0631','#e8c93a'],['\u0644\u0645\u0648\u0646\u064a','#e3d96f'],['\u0628\u064a\u0646\u0643','#e8a0b4'],['\u0632\u0647\u0631\u064a','#e8b4c8'],['\u0631\u0648\u0632','#d9a0a8'],['\u0631\u0645\u0627\u062f\u064a','#9a9a9a'],['\u0628\u0646\u064a','#6b4a3a'],['\u0628\u064a\u062c','#e2d3bd'],['\u0643\u062d\u0644\u064a','#1d2b4a'],['\u0646\u0628\u064a\u062a\u064a','#7b1e2b'],['\u0627\u062d\u0645\u0631','#c62828'],['\u0632\u064a\u062a\u064a','#5d6b3c'],['\u0627\u0633\u0648\u062f','#141414'],['\u0627\u0628\u064a\u0636','#fbfbfb'],['\u0643\u0634\u0645\u064a\u0631','#cbb8a6'],['\u062c\u0645\u0644\u064a','#c2a878']];
+function shade(hex,f){
+ const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
+ const m=d=>Math.max(0,Math.min(255,Math.round(d+(f>0?(255-d)*f:d*f))));
+ return '#'+((1<<24)+(m(r)<<16)+(m(g)<<8)+m(b)).toString(16).slice(1);
+}
+function sw(c){
+ const k=normCol(c);if(!k)return '';
+ if(COLI[k])return COLI[k][0];
+ const k2=k.replace(/^\u0627\u0644/,'');if(COLI[k2])return COLI[k2][0];
+ const dark=/\u063a\u0627\u0645\u0642|\u0645\u062d\u0631\u0648\u0642/.test(k),light=/\u0641\u0627\u062a\u062d/.test(k);
+ for(const h of HUES){if(k.indexOf(h[0])>=0)return shade(h[1],dark?-0.3:(light?0.25:0))}
+ return '';
+}
+const colEn=c=>{const k=normCol(c),k2=k.replace(/^\u0627\u0644/,'');const e=COLI[k]||COLI[k2];return e?e[1]:String(c||'').trim()};
 const sizeEn=s=>{const t=String(s||'').trim();return /وان ?سايز|ون ?سايز|فري ?سايز|من 65|65الي 85|من 70|من 75/.test(t)?'One Size':t};
 
 const TX={
@@ -556,12 +649,13 @@ function openCart(){
    <div class="cq"><button onclick="cartQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="cartQty(${i},1)">+</button></div>
    <button class="cdel" onclick="cartRemove(${i})" aria-label="حذف">×</button></div>`;
  }).join('');
- const sub=cartTotal(),free=!!ME;
+ const sub=cartTotal(),free=!!ME,freeS=isFree(sub),left=Math.max(0,FREE_MIN-sub);
  if(!CART.length){$('#sheet').innerHTML=`<button class="x" onclick="L('m',0)">×</button><h2>السلة</h2><div class="note">السلة فاضية — اختاري قطعة وضيفيها.</div><button class="btn" onclick="L('m',0)">تسوقي</button>`;L('m',1);return}
  $('#sheet').innerHTML=`<button class="x" onclick="L('m',0)">×</button><h2>السلة (${cartCount()})</h2>
  <div class="crows">${rows}</div>
  <div class="sum"><div class="ln"><span>الإجمالي</span><b>${money(sub)}</b></div>
- <div class="ln"><span>الشحن</span><b>بيتحسب حسب المحافظة</b></div></div>
+ <div class="ln"><span>الشحن</span><b>${freeS?'مجاني ✓':'بيتحسب حسب المحافظة'}</b></div></div>
+ ${freeS?'<div class="note" style="margin:10px 0 0">شحن مجاني على الأوردر ده ✓</div>':(FS_ON?`<div class="note" style="margin:10px 0 0">فاضل ${money(left)} وتاخدي شحن مجاني.</div>`:'')}
  ${free?'':`<div class="note" style="margin:10px 0 0">سجّلي اسمك ورقمك مرة واحدة وتفضلي محفوظة عندنا: <button class="linkbtn" onclick="openMe()">تسجيل</button></div>`}
  <button class="btn" onclick="cartCheckout()">إتمام الطلب</button>`;
  L('m',1);
@@ -740,8 +834,8 @@ function openO(code){
 }
 function calc(){
  const s=S.find(x=>x.governorate==$('#g').value);if(!s){$('#sum').innerHTML='';return}
- const fee=Number(s.fee),tot=(cur.price*qty)+fee;
- $('#sum').innerHTML=`<div class="sum"><div class="ln"><span>${t('prod')}</span><b>${money(cur.price)}</b></div>${cur.fromCart?`<div class="ln"><span>${t('qty')}</span><b>${cartCount()}</b></div>`:`<div class="ln"><span>${t('qty')}</span><b>${qty}</b></div>`}<div class="ln"><span>${t('ship')}</span><b>${money(fee)}</b></div><div class="ln"><span>${t('tot')}</span><b>${money(tot)}</b></div><div class="ln"><span>${t('del')}</span><b>${esc(String(s.days||'').trim())}</b></div></div>`;
+ const fee0=Number(s.fee),sub=cur.price*qty,freeS=isFree(sub),fee=freeS?0:fee0,tot=sub+fee;
+ $('#sum').innerHTML=`<div class="sum"><div class="ln"><span>${t('prod')}</span><b>${money(cur.price)}</b></div>${cur.fromCart?`<div class="ln"><span>${t('qty')}</span><b>${cartCount()}</b></div>`:`<div class="ln"><span>${t('qty')}</span><b>${qty}</b></div>`}<div class="ln"><span>${t('ship')}</span><b>${freeS?'مجاني ✓':money(fee)}</b></div><div class="ln"><span>${t('tot')}</span><b>${money(tot)}</b></div><div class="ln"><span>${t('del')}</span><b>${esc(String(s.days||'').trim())}</b></div></div>`;
 }
 /* تسجيل الأوردر في نفس باك إند لوحة الإدارة — لو فشل، الأوردر بيكمل على واتساب */
 function postOrder(payload){
@@ -762,8 +856,8 @@ function orderLines(items,selArr,qtyN,extra){
  });
  L.push('الكمية: '+qtyN);
  L.push('السعر: '+money(cur.price*qtyN));
- if(extra&&extra.gov)L.push('الشحن: '+money(extra.fee)+' — '+extra.gov);
- if(extra&&extra.gov)L.push('الإجمالي: '+money(cur.price*qtyN+Number(extra.fee)));
+ if(extra&&extra.gov)L.push('الشحن: '+(isFree(cur.price*qtyN)?'مجاني':money(extra.fee)+' — '+extra.gov));
+ if(extra&&extra.gov)L.push('الإجمالي: '+money(cur.price*qtyN+(isFree(cur.price*qtyN)?0:Number(extra.fee))));
  if(extra){
   L.push('');L.push('الاسم: '+extra.name);
   L.push('الموبايل: '+extra.phone+(extra.phone2?' / '+extra.phone2:''));
@@ -778,10 +872,11 @@ async function send(){
  const v=id=>{const el=$('#'+id);return el?el.value.trim():''},e=$('#err');
  const bad=cur.items.some((p,i)=>(list(p.sizes).length&&!sel[i].size)||(list(p.colors).length&&!sel[i].color));
  if(bad||!v('n')||!v('p1')||!v('g')||!v('a')){e.textContent=t('miss');return}
- const s=S.find(x=>x.governorate==v('g'))||{fee:0},fee=Number(s.fee);
+ const s=S.find(x=>x.governorate==v('g'))||{fee:0},fee0=Number(s.fee);
  const qtys=cur.fromCart?CART.map(x=>Number(x.qty)||1):cur.items.map(()=>qty);
+ const sub=cur.fromCart?cur.price:cur.price*qty,freeS=isFree(sub),fee=freeS?0:fee0;
  const body={action:'order',code:cur.items[0].code,items:cur.items.map((p,i)=>({code:p.code,size:(sel[i]&&sel[i].size)||'',color:(sel[i]&&sel[i].color)||'',qty:qtys[i]})),
-  qty:qtys.reduce((a,b)=>a+b,0),price:cur.fromCart?cur.price:cur.price*qty,shipping:fee,total:(cur.fromCart?cur.price:cur.price*qty)+fee,
+  qty:qtys.reduce((a,b)=>a+b,0),price:sub,subtotal:sub,shipping:fee,freeShip:freeS?1:0,total:sub+fee,
   member:!!ME,name:v('n'),phone1:v('p1'),phone2:v('p2'),governorate:v('g'),address:v('a'),source:cur.fromCart?'cart':'site'};
  e.textContent=t('sending');
  const r=await postOrder(body);
@@ -791,8 +886,8 @@ async function send(){
   <div class="sum"><div class="ln"><span>${t('oc')}</span><b>${esc(r.orderCode)}</b></div>
   <div class="ln"><span>${t('prod')}</span><b>${esc(cur.title)}</b></div>
   <div class="ln"><span>${t('qty')}</span><b>${qty}</b></div>
-  <div class="ln"><span>${t('ship')}</span><b>${money(fee)}</b></div>
-  <div class="ln"><span>${t('tot')}</span><b>${money((cur.fromCart?cur.price:cur.price*qty)+fee)}</b></div></div>
+  <div class="ln"><span>${t('ship')}</span><b>${((r.shipping!==undefined?r.shipping:fee)===0)?'مجاني ✓':money(r.shipping!==undefined?r.shipping:fee)}</b></div>
+  <div class="ln"><span>${t('tot')}</span><b>${money(r.total!==undefined?r.total:(sub+fee))}</b></div></div>
   <button class="btn" onclick="L('m',0)">${t('close')}</button>`;
   if(cur.fromCart){CART=[];cartSave()}
   return;
@@ -808,6 +903,15 @@ async function send(){
 /* المحفوظات — على الجهاز بس */
 /* ===== حساب خفيف + سلة ===== */
 const ME_KEY='womens.me.v1',CART_KEY='womens.cart.v1';
+const FS_ON=false;
+const FREE_MIN=1500;
+const isFree=sub=>FS_ON&&Number(sub)>=FREE_MIN;
+function fbClose(){const b=document.getElementById('fsbar');if(b)b.classList.add('off');try{localStorage.setItem('womens.fbar.v1','1')}catch(e){}}
+(function(){
+ const b=document.getElementById('fsbar');
+ if(!FS_ON){if(b)b.remove();return}
+ try{if(localStorage.getItem('womens.fbar.v1')==='1'){if(b)b.classList.add('off')}}catch(e){}
+})();
 let ME=(()=>{try{const m=JSON.parse(localStorage.getItem(ME_KEY)||'null');return m&&m.phone?m:null}catch(e){return null}})();
 let CART=(()=>{try{const a=JSON.parse(localStorage.getItem(CART_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})();
 function meSave(m){ME=m;try{localStorage.setItem(ME_KEY,JSON.stringify(m))}catch(e){}mePaint()}
