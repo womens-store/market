@@ -27,7 +27,7 @@
 <script>
 const PX_ID='1775298210834449';
 function pxTrack(ev,data){try{if(typeof fbq==='function')fbq('track',ev,data||{})}catch(e){}}
-const API='https://script.google.com/macros/s/AKfycbxYyqWsg-VcMyfc9DPshkZv0iZOMh3AosQ61Zd9O87DWQSGe5Cn4ma9IAvdxDsOBj39/exec';
+const API='https://script.google.com/macros/s/AKfycbyk6KhtyNCExfaf_gjjQ2TVzpECoGMuwBTe7cZSgiKwQNxfZvxTwH4BEWC8UA-OncSo/exec';
 const get=a=>fetch(API+'?action='+a).then(r=>{if(!r.ok)throw Error(a);return r.json()}).catch(()=>null);
 /* الكتالوج: نفس شيت المتجر (catalog.json على النطاق) + كاش على الجهاز + آخر نسخة من الشيت في الخلفية */
 const CATALOG='../catalog.json',CKEY='womens.preview.catalog.v1';
@@ -933,33 +933,37 @@ const ME_KEY='womens.me.v1',CART_KEY='womens.cart.v1';
 const FS_ON=true;
 const FREE_MIN=1500;
 const isFree=sub=>FS_ON&&Number(sub)>=FREE_MIN;
-const PRO_ON=false;
-const PROMO_CODES={W100:{one:100,many:250}};
-let PROMO='';
-function promoOff(code,sub,n){
+const PRO_ON=true;
+let PROMO='',PROMO_OFF=0;
+function promoOff(code,sub,n){ return {code:String(code||'').trim().toUpperCase(),off:PROMO_OFF}; }
+function quoteItems(list){ return list.map(x=>({code:String(x.code),qty:Number(x.qty)||1})); }
+function quotePromo(code,items,cb){
  const k=String(code||'').trim().toUpperCase();
- if(!k)return {code:'',off:0};
- const p=PROMO_CODES[k];
- if(!p)return {err:'كود الخصم مش صحيح'};
- let off=n>=2?p.many:p.one;
- if(off>sub)off=sub;
- return {code:k,off:off};
+ if(!k){PROMO='';PROMO_OFF=0;cb({off:0});return}
+ const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+ const t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},15000);
+ fetch(API,{method:'POST',body:JSON.stringify({action:'quote',promo:k,items:items}),signal:ctl?ctl.signal:undefined})
+  .then(r=>r.json()).then(j=>{
+    clearTimeout(t);
+    if(j&&j.ok){PROMO=k;PROMO_OFF=Number(j.discount)||0;cb({off:PROMO_OFF})}
+    else{PROMO='';PROMO_OFF=0;cb({err:(j&&j.error)||'الكود مش متاح دلوقتي'})}
+  }).catch(()=>{clearTimeout(t);PROMO='';PROMO_OFF=0;cb({err:'مش قادرين نتأكد من الكود دلوقتي'})});
 }
 let promoErr='';
 function applyPromoC(){
  const el=document.querySelector('#promo');
- const sub=cartTotal(),po=promoOff(el?el.value:'',sub,cartCount());
- if(po.err){PROMO='';promoErr=po.err;openCart();return}
- PROMO=po.code;promoErr='';openCart();
+ quotePromo(el?el.value:'',quoteItems(CART),function(r){
+   promoErr=r.err||'';openCart();
+ });
 }
 function applyPromo(){
  const el=document.querySelector('#promo'),e=document.querySelector('#err');
- const n=(cur&&cur.fromCart)?cartCount():qty;
- const po=promoOff(el?el.value:'',cur?cur.price:0,n);
- if(po.err){PROMO='';if(e)e.textContent=po.err;calc();return}
- PROMO=po.code;
- if(e)e.textContent='';
- calc();
+ const items=(cur&&cur.fromCart)?quoteItems(CART):[{code:String(cur.items[0].code),qty:qty}];
+ quotePromo(el?el.value:'',items,function(r){
+   if(r.err){if(e)e.textContent=r.err}
+   else if(e)e.textContent='';
+   calc();
+ });
 }
 function fbClose(){const b=document.getElementById('fsbar');if(b)b.classList.add('off');try{localStorage.setItem('womens.fbar.v1','1')}catch(e){}}
 (function(){
