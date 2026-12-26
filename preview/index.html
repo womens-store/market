@@ -672,6 +672,13 @@ function calc(){
  const tot=(cur.price*qty)+Number(s.fee);
  $('#sum').innerHTML=`<div class="sum"><div class="ln"><span>${t('prod')}</span><b>${money(cur.price)}</b></div><div class="ln"><span>${t('qty')}</span><b>${qty}</b></div><div class="ln"><span>${t('ship')}</span><b>${money(s.fee)}</b></div><div class="ln"><span>${t('tot')}</span><b>${money(tot)}</b></div><div class="ln"><span>${t('del')}</span><b>${esc(String(s.days||'').trim())}</b></div></div>`;
 }
+/* تسجيل الأوردر في نفس باك إند لوحة الإدارة — لو فشل، الأوردر بيكمل على واتساب */
+function postOrder(payload){
+ const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+ const t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},2500);
+ return fetch(API,{method:'POST',body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})
+  .then(r=>r.json()).catch(()=>null).finally(()=>clearTimeout(t));
+}
 function waUrl(lines){return 'https://wa.me/'+WA_ORDER.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(lines.join('\n')).replace(/%20/g,'+')}
 function orderLines(items,selArr,qtyN,extra){
  const L=['أوردر جديد من موقع Women\'s',''];
@@ -698,7 +705,11 @@ function waOpen(lines){const u=waUrl(lines);location.href=u;return u}
 function waDirect(){
  const p=pc;if(!p)return;
  cur={items:[p],price:(Number(p.sale)||Number(p.price)),title:nm(p)+' — '+p.code};
- waOpen(orderLines([p],[{color:pg.color,size:pg.size}],qty,null));
+ const selOne=[{color:pg.color,size:pg.size}];
+ const lines=orderLines([p],selOne,qty,null);
+ const body={action:'order',code:p.code,items:[{code:p.code,size:pg.size||'',color:pg.color||'',qty:qty}],qty:qty,price:cur.price*qty,source:'product'};
+ postOrder(body).then(r=>{if(r&&r.orderCode)pg.orderCode=r.orderCode});
+ waOpen(lines);
 }
 function send(){
  const v=id=>{const el=$('#'+id);return el?el.value.trim():''},e=$('#err');
@@ -706,6 +717,10 @@ function send(){
  if(bad||!v('n')||!v('p1')||!v('g')||!v('a')){e.textContent=t('miss');return}
  const s=S.find(x=>x.governorate==v('g'))||{fee:0};
  const lines=orderLines(cur.items,sel,qty,{name:v('n'),phone:v('p1'),phone2:v('p2'),gov:v('g'),addr:v('a'),fee:Number(s.fee)});
+ const body={action:'order',code:cur.items[0].code,items:cur.items.map((p,i)=>({code:p.code,size:(sel[i]&&sel[i].size)||'',color:(sel[i]&&sel[i].color)||'',qty:qty})),
+  qty:qty,price:cur.price*qty,shipping:Number(s.fee),total:cur.price*qty+Number(s.fee),
+  name:v('n'),phone1:v('p1'),phone2:v('p2'),governorate:v('g'),address:v('a'),source:'sheet'};
+ postOrder(body);
  const u=waOpen(lines);
  $('#sheet').innerHTML=`<button class="x" onclick="L('m',0)">×</button><h2>${t('sent')}</h2>
  <div class="note">${t('sentnote')}</div>
