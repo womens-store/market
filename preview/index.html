@@ -21,10 +21,10 @@ const sig=c=>{const a=(c&&c.products)||[];let h=2166136261;
  feed(JSON.stringify(c.shipping||[])+'\u0001'+((c.settings&&c.settings.policy)||'')+'\u0001'+JSON.stringify(c.offers||[]));
  return a.length+'.'+(h>>>0)};
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Sofia+Sans:wght@400;600;700&family=Cairo:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Sofia+Sans:wght@400;600;700&family=Cairo:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:wght@400&family=Sofia+Sans:wght@400;600;700&family=Cairo:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:wght@400&family=Sofia+Sans:wght@400;600;700&family=Cairo:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap"></noscript>
 <style>
-:root{--ink:#17120f;--br:#7b1e2b;--lbr:#9c4a58;--line:#eae0d7;--soft:#f7f2ee;--serif:'Cormorant Garamond','Noto Naskh Arabic',serif;--sans:'Sofia Sans','Cairo',Tahoma,sans-serif;--hh:108px}
+:root{--ink:#17120f;--br:#7b1e2b;--lbr:#9c4a58;--red:#a8322c;--line:#eae0d7;--soft:#f7f2ee;--serif:'Cormorant Garamond','Noto Naskh Arabic',serif;--sans:'Sofia Sans','Cairo',Tahoma,sans-serif;--hh:108px}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
 body{font-family:var(--sans);background:#fff;color:var(--ink);padding-bottom:66px}
@@ -67,6 +67,25 @@ img{display:block}
 .hero-cta{display:inline-block;margin-top:16px;background:var(--br);color:#fff;text-decoration:none;border-radius:999px;padding:12px 30px;font-size:13.5px}
 .hero-img{height:400px;overflow:hidden;background:#f4ece5}
 .hero-img img{width:100%;height:100%;object-fit:contain;object-position:bottom center;mix-blend-mode:multiply}
+/* هيرو رأس السنة — بيتشغّل ويقف مع SEASON */
+.hero{position:relative}
+.hero-fest{display:none}
+body.season .hero-fest{display:block}
+body.season .hero-plain{display:none}
+.hf-art{position:relative;line-height:0}
+.hf-art img{width:100%;height:auto;display:block}
+.hf-art:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#14030899,#14030800 42%)}
+.hf-txt{background:linear-gradient(180deg,#2f0f18,#4a1420 62%,#5c1a27);color:#f7efe6;padding:16px 18px 18px}
+.hf-kick{font-size:10.5px;letter-spacing:.24em;color:#dcb970;margin-bottom:7px}
+.hero-fest h1{font-family:'Anton','Sofia Sans',sans-serif;font-weight:400;font-size:clamp(26px,7.9vw,42px);line-height:.95;letter-spacing:.01em;text-transform:uppercase;color:#fdf6ec;margin:0 0 10px}
+.hf-off{font-size:12.5px;line-height:1.75;color:#eedbcb;margin:0 0 13px}
+.hf-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hf-cta{background:#f7efe6;color:#7b1e2b;text-decoration:none;border-radius:999px;padding:11px 22px;font-size:13px;font-weight:600;white-space:nowrap}
+.hf-cd{display:flex;align-items:baseline;gap:6px;border:1px solid #d9b96a66;border-radius:999px;padding:8px 14px;font-size:11.5px;color:#f0dcc8}
+.hf-cd b{font-size:14px;color:#dcb970}
+/* تلج خفيف */
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30;display:none}
+body.season #snow{display:block}
 /* عنوان القسم */
 .sect{text-align:center;padding:20px 16px 4px}
 .sect h2{font-family:var(--serif);font-size:23px;font-weight:400;color:var(--ink)}
@@ -83,7 +102,7 @@ img{display:block}
 .dts i.on{background:#0007}
 .info{padding:9px 2px 0;text-align:center;display:flex;flex-direction:column;flex:1}
 .cname{font-size:12.5px;line-height:1.5;color:#2b2320;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-decoration:none;min-height:2.9em}
-.price{font-size:13px;font-weight:700;color:var(--br);margin-top:5px;direction:ltr}
+.price{font-size:13px;font-weight:700;color:var(--red);margin-top:5px;direction:ltr}
 .price s{font-weight:400;color:#a99a8f;margin-inline-start:6px;font-size:11.5px}
 .cact{display:flex;gap:6px;margin-top:9px;align-items:center}
 .cbtn{flex:1;border:1px solid var(--br);background:#fff;color:var(--br);border-radius:7px;padding:8px 0;font-size:12.5px}
@@ -109,7 +128,7 @@ img{display:block}
 .pdet{padding:12px 16px 18px}
 .pdet h2{font-family:var(--serif);font-size:20px;font-weight:400;line-height:1.45;color:var(--ink)}
 .par{font-size:12px;color:#9c8b7d;margin-top:5px;line-height:1.6}
-.pprice{font-size:26px;font-weight:700;color:var(--br);margin:12px 0 0;direction:ltr;text-align:end}
+.pprice{font-size:26px;font-weight:700;color:var(--red);margin:12px 0 0;direction:ltr;text-align:end}
 .pprice s{font-size:14px;font-weight:400;color:#a99a8f;margin-inline-start:9px}
 .lbl{font-size:12.5px;color:#5c4c42;margin:16px 0 8px;display:flex;justify-content:flex-start;gap:6px;align-items:center}
 .lbl b{font-weight:600;color:var(--ink)}
@@ -201,7 +220,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 .ap-foot button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
 /* موسم رأس السنة — بيتشغّل ويقف من SEASON في الجافاسكريبت */
 #season{display:none}
-body.season #season{display:flex}
+body.season #season{display:none}
 #season{position:relative;overflow:hidden;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:linear-gradient(115deg,#2a0d14,#4a1420 55%,#7b1e2b);color:#f7efe6;border-radius:14px;margin:12px 12px 0;padding:16px}
 #season:before{content:'';position:absolute;inset-inline-start:-50px;top:-70px;width:190px;height:190px;background:radial-gradient(circle,#c9a22755,transparent 65%);pointer-events:none}
 .s-kick{font-size:10px;letter-spacing:.22em;color:#d9b96a;text-transform:uppercase}
@@ -215,6 +234,20 @@ body.season #season{display:flex}
 body.season .hero{box-shadow:inset 0 0 0 1px #d9b96a44}
 body.season .kick{color:#b98a3e}
 body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-align:middle}
+/* معلومات تهمك */
+.faq{padding:26px 16px 8px}
+.faq h2{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--ink);margin-bottom:8px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:first-of-type{border-top:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 2px;font-size:13.5px;color:var(--br);line-height:1.6}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:'+';font-size:19px;line-height:1;color:var(--lbr);flex:0 0 auto}
+.faq details[open] summary:after{content:'\2212'}
+.faq .fa{padding:0 2px 16px;font-size:12.5px;line-height:1.95;color:#5c4a40}
+.faq .shr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0;border-bottom:1px dotted #ece2d8}
+.faq .shr:last-of-type{border-bottom:0}
+.faq .shr b{color:var(--ink);font-weight:600;white-space:nowrap;font-size:12px}
+.faq .shn{display:block;margin-top:8px}
 /* ديسكتوب */
 @media(min-width:600px){
  .grid{grid-template-columns:repeat(3,1fr);gap:16px 14px}
@@ -234,13 +267,22 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
  #season h2{font-size:23px}
  .s-off{font-size:12.5px}
  .s-side{width:auto}
- .hero{display:grid;grid-template-columns:1.05fr .95fr;align-items:stretch;margin:16px auto 6px;max-width:1256px}
+ .hero-plain{display:grid;grid-template-columns:1.05fr .95fr;align-items:stretch}
+ .hero-fest{position:relative;margin:16px auto 6px;max-width:1256px;border-radius:14px;overflow:hidden}
+ .hf-art:after{background:linear-gradient(to left,#06141099,#06141026 30%,#06141000 44%)}
+ .hf-txt{position:absolute;inset-block:0;right:0;left:auto;width:37%;display:flex;flex-direction:column;justify-content:center;background:none;padding:0 42px;text-align:right}
+ .hero-fest h1{font-size:clamp(40px,4.4vw,62px);line-height:.94}
+ .hf-off{font-size:13px}
  .hero-txt{padding:56px 40px;text-align:start;display:flex;flex-direction:column;justify-content:center}
- .hero h1{font-size:40px;line-height:1.25}
+ .hero-plain h1{font-size:40px;line-height:1.25}
  .hero .sub{font-size:13.5px}
  .hero-cta{padding:13px 34px;font-size:14px;align-self:flex-start}
  .hero-img{height:520px;min-height:0}
  .hero-img img{object-position:bottom center}
+ .faq{padding:34px 16px 10px}
+ .faq h2{font-size:26px}
+ .faq summary{font-size:14px;padding:17px 2px}
+ .faq .fa{font-size:13px}
  .sect{padding:30px 16px 6px}
  .sect h2{font-size:28px}
  .grid{grid-template-columns:repeat(4,1fr);gap:22px 18px;padding:18px 22px 44px}
@@ -289,30 +331,61 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
 <div class="fbar" id="fbar" aria-label="الأقسام"></div>
 <div class="trust"><span>معاينة قبل الدفع</span><i></i><span>شحن لكل المحافظات</span><i></i><span>توصيل من يومين لـ ٤ أيام</span></div>
 
-<section id="season">
-  <div class="s-txt">
-    <p class="s-kick" id="skick">رأس السنة</p>
-    <h2 id="sline">استعدي لسهرة رأس السنة</h2>
-    <p class="s-off" id="soffer">تشكيلة السهرات وصلت — اختاري قطعتك قبل الزحمة</p>
+<section class="hero" id="hero">
+  <div class="hero-fest">
+    <div class="hf-art">
+      <picture>
+        <source media="(max-width:719px)" srcset="hero-tall.jpg">
+        <img src="hero-wide.jpg" alt="Women's — تشكيلة رأس السنة" width="1800" height="820" fetchpriority="high">
+      </picture>
+    </div>
+    <div class="hf-txt">
+      <p class="hf-kick">رأس السنة ٢٠٢٧</p>
+      <h1>The New Year Edit</h1>
+      <p class="hf-off" id="soffer">تشكيلة السهرات وصلت — اختاري قطعتك قبل الزحمة</p>
+      <div class="hf-row">
+        <a class="hf-cta" href="#grid" onclick="seasonShop();return false">تسوقي التشكيلة</a>
+        <div class="hf-cd"><b id="cdays">—</b><small id="clbl">يوم على رأس السنة</small></div>
+      </div>
+    </div>
   </div>
-  <div class="s-side">
-    <div class="s-count"><b id="cdays">—</b><small id="clbl">يوم على رأس السنة</small></div>
-    <button class="s-cta" onclick="seasonShop()">تشكيلة السهرات</button>
+  <div class="hero-plain">
+    <div class="hero-txt">
+      <p class="kick" id="hkick">مجموعة Women's</p>
+      <h1>أناقة كلاسيكية<br>لكل مناسبة</h1>
+      <p class="sub">قطع مختارة بعناية — تبدأ من <b id="hmin">—</b></p>
+      <a class="hero-cta" href="#grid" onclick="goGrid(event)">تسوقي الآن</a>
+    </div>
+    <div class="hero-img"><a href="#p-R001"><img id="himg" alt="Women's"></a></div>
   </div>
-</section>
-
-<section class="hero">
-  <div class="hero-txt">
-    <p class="kick" id="hkick">مجموعة Women's</p>
-    <h1>أناقة كلاسيكية<br>لكل مناسبة</h1>
-    <p class="sub">قطع مختارة بعناية — تبدأ من <b id="hmin">—</b></p>
-    <a class="hero-cta" href="#grid" onclick="goGrid(event)">تسوقي الآن</a>
-  </div>
-  <div class="hero-img"><a href="#p-R001"><img id="himg" alt="Women's"></a></div>
 </section>
 
 <div class="sect"><h2 id="secttl">وصل حديثاً</h2><p id="secsub">أحدث القطع في المتجر</p></div>
 <main class="grid" id="grid"></main>
+
+<section class="faq" id="faq" aria-label="معلومات تهمك">
+  <h2>معلومات تهمك</h2>
+  <details>
+    <summary>محتارة بين مقاسين؟</summary>
+    <div class="fa">خدي المقاس الأكبر. المقاسات المتاحة لكل قطعة مكتوبة في صفحة المنتج.</div>
+  </details>
+  <details>
+    <summary>التوصيل بكام؟</summary>
+    <div class="fa" id="faq-ship">الشحن حسب المحافظة. التوصيل من يومين لـ ٤ أيام عمل.</div>
+  </details>
+  <details>
+    <summary>ينفع أبدّل أو أرجّع؟</summary>
+    <div class="fa" id="faq-ret">الاستبدال خلال يومين من الاستلام لنفس المنتج بلون أو مقاس مختلف، والشحن على العميل.</div>
+  </details>
+  <details>
+    <summary>ينفع أدفع عند الاستلام؟</summary>
+    <div class="fa">أيوه، الدفع عند الاستلام متاح لكل المحافظات. تبصي على القطعة وتقيسيها قدام المندوب قبل ما تدفعي.</div>
+  </details>
+  <details>
+    <summary>بتوصلوا لكل المحافظات؟</summary>
+    <div class="fa">بنوصل لكل محافظات مصر، من القاهرة والجيزة لحد الصعيد وسيناء والبحر الأحمر.</div>
+  </details>
+</section>
 
 <div class="layer" id="menu"><div class="back" onclick="L('menu',0)"></div><div class="drawer">
   <button class="x" onclick="L('menu',0)">×</button>
@@ -346,10 +419,13 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
     <button disabled aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
   </div>
 </div>
+<canvas id="snow" aria-hidden="true"></canvas>
 <script>
 /* ================= إعدادات الموسم (رأس السنة) =================
    عشان تقفلي الموسم بعد الأعياد: خلي SEASON.on = false — وخلاص.
    سطر العرض اللي تحت تقدر تغيّره من SEASON.offer. */
+/* إجابة الاستبدال/الاسترجاع — بدّلها من هنا بس لما يتأكد كلامه */
+const RETURNS='الاستبدال خلال يومين من الاستلام لنفس المنتج بلون أو مقاس مختلف، والشحن على العميل. مفيش استرجاع بعد الاستلام، علشان كده بصي على القطعة وقيسيها قدام المندوب قبل ما تدفعي.';
 const SEASON={on:true,
   offer:'تشكيلة السهرات وصلت — اختاري قطعتك قبل الزحمة',
   ny:'2027-01-01T00:00:00'};
@@ -425,6 +501,11 @@ const loadThumb=el=>{if(el&&el.dataset.thumb){el.src=el.dataset.thumb;delete el.
 const visibleStrips=new Set();
 const nearCards=new IntersectionObserver(es=>es.forEach(({isIntersecting,target})=>{if(isIntersecting){visibleStrips.add(target);loadThumb(target.querySelector('img'))}else visibleStrips.delete(target)}),{rootMargin:'160px 0px'});
 function updatePolicy(){$('#pol').textContent=ST.policy||'';const d=$('#pp .pol p');if(d)d.textContent=ST.policy||''}
+function faqFill(){
+ const r=$('#faq-ret');if(r)r.textContent=RETURNS;
+ const sh=$('#faq-ship');
+ if(sh&&S&&S.length){sh.innerHTML='<span class="shn" style="margin:0 0 6px">الشحن حسب المحافظة:</span>'+S.map(x=>'<span class="shr"><span>'+esc(x.governorate)+'</span><b>'+money(x.fee)+'</b></span>').join('')+'<span class="shn">التوصيل من يومين لـ ٤ أيام عمل.</span>'}
+}
 function heroBits(){
  const r=P.find(p=>p.code=='R001')||P[0];
  if(r&&$('#himg'))$('#himg').src=img((imgs(r.images)[0]||{}).id,900);
@@ -452,7 +533,7 @@ function draw(){
  $('#lg').textContent=lg=='ar'?'EN':'ع';
  $('#q').placeholder=t('search');
  $('#saved-menu').textContent=svt('title');
- $('#pt').textContent=t('pol');updatePolicy();
+ $('#pt').textContent=t('pol');updatePolicy();faqFill();
  $('#nav').innerHTML=[['','الكل'],...typeLabels().map(l=>[l,l])].map(([v,l])=>`<button class="nv ${v==ftype?'on':''}" onclick="setType('${esc(v)}');L('menu',0)">${esc(l)}<small>${v?TCOUNT[v]||'':P.length}</small></button>`).join('');
  const s=q.trim().toLowerCase();
  let items=P.filter(p=>!ftype||TMAP.get(String(p.code))==ftype);
@@ -611,5 +692,37 @@ function seasonInit(){
  if($('#clbl'))$('#clbl').textContent=days>0?'يوم على رأس السنة':'رأس السنة';
 }
 seasonInit();
+/* ================= تلج خفيف ================= */
+(function snowInit(){
+ if(!SEASON.on)return;
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cv=document.getElementById('snow');if(!cv||!cv.getContext)return;
+ const ctx=cv.getContext('2d',{alpha:true});
+ const N=innerWidth<720?14:26, DPR=Math.min(devicePixelRatio||1,2), STEP=1000/30;
+ let W=0,H=0,parts=[],raf=0,last=0,live=false,k=1;
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ function size(){W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(!parts.length)parts=Array.from({length:N},()=>({x:rnd(0,W),y:rnd(-H,H),r:rnd(1.1,2.6),s:rnd(9,22),d:rnd(0,6.28),o:rnd(.3,.75)}));}
+ function paint(){
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<parts.length;i++){const p=parts[i];
+   p.y+=p.s*0.06*k; p.d+=0.02*k; p.x+=Math.sin(p.d)*0.4;
+   if(p.y>H+4){p.y=-4;p.x=rnd(0,W)}
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.2832);
+   ctx.fillStyle='rgba(255,255,255,'+p.o+')';ctx.fill();}
+ }
+ function frame(t){
+  if(!live)return;
+  raf=requestAnimationFrame(frame);
+  if(t-last<STEP)return;
+  k=Math.min(3,(t-last)/STEP);last=t;paint();
+ }
+ function start(){if(live)return;live=true;last=0;raf=requestAnimationFrame(frame);}
+ function stop(){live=false;if(raf)cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,W,H);}
+ addEventListener('resize',size,{passive:true});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ size();start();
+ window.__snow={start:start,stop:stop,paint:paint,n:()=>parts.length,dpr:()=>DPR};
+})();
 $('#saved-menu').textContent=svt('title');
 </script></body></html>
