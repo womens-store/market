@@ -27,7 +27,7 @@ const sig=c=>{const a=(c&&c.products)||[];let h=2166136261;
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:wght@400&family=Sofia+Sans:wght@400;600;700&family=Cairo:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:wght@400&family=Sofia+Sans:wght@400;600;700&family=Cairo:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap"></noscript>
 <style>
-:root{--ink:#17120f;--br:#7b1e2b;--lbr:#9c4a58;--red:#a8322c;--line:#eae0d7;--soft:#f7f2ee;--serif:'Cormorant Garamond','Noto Naskh Arabic',serif;--sans:'Sofia Sans','Cairo',Tahoma,sans-serif;--hh:108px}
+:root{--ink:#17120f;--br:#7b1e2b;--lbr:#9c4a58;--red:#a8322c;--gn:#1e3a2f;--nv:#1b2942;--line:#eae0d7;--soft:#f7f2ee;--serif:'Cormorant Garamond','Noto Naskh Arabic',serif;--sans:'Sofia Sans','Cairo',Tahoma,sans-serif;--hh:108px}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
 body{font-family:var(--sans);background:#fff;color:var(--ink);padding-bottom:66px}
@@ -240,7 +240,8 @@ body.season .kick{color:#b98a3e}
 body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-align:middle}
 /* معلومات تهمك */
 .faq{padding:26px 16px 8px}
-.faq h2{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--ink);margin-bottom:8px}
+.faq h2{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:9px}
+.faq h2:before{content:'';width:3px;height:19px;background:var(--gn);border-radius:2px;flex:0 0 auto}
 .faq details{border-bottom:1px solid var(--line)}
 .faq details:first-of-type{border-top:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 2px;font-size:13.5px;color:var(--br);line-height:1.6}
@@ -252,6 +253,16 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
 .faq .shr:last-of-type{border-bottom:0}
 .faq .shr b{color:var(--ink);font-weight:600;white-space:nowrap;font-size:12px}
 .faq .shn{display:block;margin-top:8px}
+/* الفوتر */
+.ft{background:var(--nv);color:#e9e2d6;margin-top:26px;border-top:1px solid #2f5a45}
+.ft-in{max-width:1256px;margin:0 auto;padding:26px 16px}
+.ft-brand{font-family:var(--serif);font-size:24px;line-height:1;color:#fbf5ee}
+.ft-line{font-size:12.5px;line-height:1.85;color:#cbc2b4;margin:8px 0 14px}
+.ft-row{display:flex;gap:20px;flex-wrap:wrap;font-size:12px}
+.ft-row a{color:#e9e2d6;text-decoration:none;border-bottom:1px solid #ffffff30;padding-bottom:2px}
+.ft-note{font-size:11px;color:#a7a093;margin-top:16px}
+.ft-adm{font-size:11px;color:#8f9a93;opacity:.75;border-bottom:0!important;padding:0!important}
+.adm{display:inline-block;margin-top:16px;font-size:11px;color:#8a7a6e;text-decoration:none;opacity:.85}
 /* ديسكتوب */
 @media(min-width:600px){
  .grid{grid-template-columns:repeat(3,1fr);gap:16px 14px}
@@ -284,6 +295,7 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
  .hero-img{height:520px;min-height:0}
  .hero-img img{object-position:bottom center}
  .faq{padding:34px 16px 10px}
+ .ft-in{padding:34px 16px}
  .faq h2{font-size:26px}
  .faq summary{font-size:14px;padding:17px 2px}
  .faq .fa{font-size:13px}
@@ -391,11 +403,26 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
   </details>
 </section>
 
+<footer class="ft">
+  <div class="ft-in">
+    <div class="ft-brand">Women's</div>
+    <p class="ft-line">أزياء نسائية مختارة بعناية — من القاهرة لكل المحافظات.</p>
+    <div class="ft-row">
+      <a href="#faq">معلومات تهمك</a>
+      <a href="#" onclick="L('menu',1);return false">سياسة الاستبدال</a>
+      <a href="#" onclick="askToggle(1);return false">اسألي Women's</a>
+      <a href="admin.html" class="ft-adm">لوحة الإدارة</a>
+    </div>
+    <div class="ft-note">الدفع عند الاستلام · الشحن من يومين لـ ٥ أيام عمل، والجمعة مش محسوبة</div>
+  </div>
+</footer>
+
 <div class="layer" id="menu"><div class="back" onclick="L('menu',0)"></div><div class="drawer">
   <button class="x" onclick="L('menu',0)">×</button>
   <div id="nav"></div>
   <button type="button" id="saved-menu" class="nv" data-saved="show"></button>
   <h3 id="pt"></h3><p id="pol"></p>
+  <a class="adm" href="admin.html">لوحة الإدارة</a>
 </div></div>
 
 <div id="pp"></div>
@@ -430,6 +457,8 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
    سطر العرض اللي تحت تقدر تغيّره من SEASON.offer. */
 /* إجابة الاستبدال/الاسترجاع — بدّلها من هنا بس لما يتأكد كلامه */
 const RETURNS='الاستبدال خلال يومين من الاستلام لنفس المنتج بلون أو مقاس مختلف، والشحن على العميل. مفيش استرجاع بعد الاستلام، علشان كده بصي على القطعة وقيسيها قدام المندوب قبل ما تدفعي.';
+/* رقم استلام الأوردرات على واتساب */
+const WA_ORDER='+201158992184';
 const SEASON={on:true,
   offer:'تشكيلة السهرات وصلت — اختاري قطعتك قبل الزحمة',
   ny:'2027-01-01T00:00:00'};
@@ -448,8 +477,8 @@ const colEn=c=>COL_EN[String(c||'').trim()]||String(c||'').trim();
 const sizeEn=s=>{const t=String(s||'').trim();return /وان ?سايز|ون ?سايز|فري ?سايز|من 65|65الي 85|من 70|من 75/.test(t)?'One Size':t};
 
 const TX={
- ar:{search:'ابحثي عن منتج...',pol:'سياسة الاستبدال والاسترجاع',all:'الكل',newest:'وصل حديثاً',newsub:'أحدث القطع في المتجر',out:'نفذ من المخزون',left:'باقي',buy:'اطلبي',color:'اللون',size:'المقاس',pick:'اختاري',name:'الاسم',p1:'رقم الموبايل',p2:'رقم موبايل آخر',gov:'المحافظة',choose:'اختاري المحافظة',addr:'العنوان بالتفصيل',done:'تأكيد الطلب',prod:'المنتج',ship:'الشحن',tot:'الإجمالي',del:'التوصيل خلال',qty:'الكمية',miss:'من فضلك أكملي الاسم والموبايل والمحافظة والعنوان',close:'إغلاق',empty:'لا يوجد منتجات هنا',similar:'موديلات متشابهة',others:'منتجات أخرى',preview:'دي نسخة معاينة',pnote:'بياناتك مش هتتبعت ومفيش أوردر هيتسجل من هنا. الطلب الحقيقي لسه من الموقع الحالي — دي معاينة للتصميم بس.',results:'نتائج البحث',cart:'السلة',cartnote:'السلة هتتفعّل في المرحلة الجاية. دلوقتي تقدري تطلبي من صفحة المنتج مباشرة، أو تشوفي المحفوظات.',saved:'المحفوظات',also:'متوفر كمان بـ:'},
- en:{search:'Search products...',pol:'Return & Exchange Policy',all:'All',newest:'New arrivals',newsub:'The latest pieces in store',out:'Sold out',left:'Only',buy:'Order',color:'Color',size:'Size',pick:'Choose',name:'Name',p1:'Phone number',p2:'Second phone',gov:'Governorate',choose:'Choose governorate',addr:'Full address',done:'Place order',prod:'Product',ship:'Shipping',tot:'Total',del:'Delivery within',qty:'Qty',miss:'Please fill name, phone, governorate and address',close:'Close',empty:'No products here',similar:'Similar models',others:'Other products',preview:'Preview copy',pnote:'Nothing is sent and no order is placed here. The real order still goes through the current site.',results:'Search results',cart:'Cart',cartnote:'The cart comes in a later phase. For now order from the product page, or see your saved items.',saved:'Saved items',also:'Also available in:'}
+ ar:{search:'ابحثي عن منتج...',pol:'سياسة الاستبدال والاسترجاع',all:'الكل',newest:'وصل حديثاً',newsub:'أحدث القطع في المتجر',out:'نفذ من المخزون',left:'باقي',buy:'اطلبي',color:'اللون',size:'المقاس',pick:'اختاري',name:'الاسم',p1:'رقم الموبايل',p2:'رقم موبايل آخر',gov:'المحافظة',choose:'اختاري المحافظة',addr:'العنوان بالتفصيل',done:'تأكيد الطلب',prod:'المنتج',ship:'الشحن',tot:'الإجمالي',del:'التوصيل خلال',qty:'الكمية',miss:'من فضلك أكملي الاسم والموبايل والمحافظة والعنوان',close:'إغلاق',empty:'لا يوجد منتجات هنا',similar:'موديلات متشابهة',others:'منتجات أخرى',preview:'دي نسخة معاينة',pnote:'بياناتك مش هتتبعت ومفيش أوردر هيتسجل من هنا. الطلب الحقيقي لسه من الموقع الحالي — دي معاينة للتصميم بس.',results:'نتائج البحث',cart:'السلة',cartnote:'السلة هتتفعّل في المرحلة الجاية. دلوقتي تقدري تطلبي من صفحة المنتج مباشرة، أو تشوفي المحفوظات.',saved:'المحفوظات',also:'متوفر كمان بـ:',sent:'تمام — الأوردر جاهز',sentnote:'افتحي واتساب وابعتيه لنا زي ما هو. لو مش فتح لوحده، اضغطي الزرار اللي تحت.',openwa:'افتحي واتساب'},
+ en:{search:'Search products...',pol:'Return & Exchange Policy',all:'All',newest:'New arrivals',newsub:'The latest pieces in store',out:'Sold out',left:'Only',buy:'Order',color:'Color',size:'Size',pick:'Choose',name:'Name',p1:'Phone number',p2:'Second phone',gov:'Governorate',choose:'Choose governorate',addr:'Full address',done:'Place order',prod:'Product',ship:'Shipping',tot:'Total',del:'Delivery within',qty:'Qty',miss:'Please fill name, phone, governorate and address',close:'Close',empty:'No products here',similar:'Similar models',others:'Other products',preview:'Preview copy',pnote:'Nothing is sent and no order is placed here. The real order still goes through the current site.',results:'Search results',cart:'Cart',cartnote:'The cart comes in a later phase. For now order from the product page, or see your saved items.',saved:'Saved items',also:'Also available in:',sent:'Your order is ready',sentnote:'Open WhatsApp and send it as it is. If it did not open, use the button below.',openwa:'Open WhatsApp'}
 };
 let lg='ar',P=[],O=[],S=[],ST={},EN={},cat='ALL',q='',cur=null,sel=[],pc=null,pg={size:'',color:''},qty=1,ftype='';
 const TYPES=[['بيجامات',/بيجام|بجام/],['قمصان نوم',/قميص/],['لانجري',/لانج|بيبي ?دول|سوتيان|بادي ?سوت/],['دريسات',/فستان|دريس|اورجانزا|سواريه/],['كاش',/كاش/],['روب',/روب/],['أطقم',/طقم|سوت|توينز/],['تريننج',/تريننج|ترنج|سلوبت/],['عبايات',/عباي|اسدال/],['بالطو وجاكيت',/بالطو|جاكيت|بلوفر|كارديجان|فيست/]];
@@ -602,7 +631,7 @@ function route(){
    ${stockLine(p)}
    ${cs.length?`<div class="lbl"><span>${t('color')}</span><b>${pg.color?esc(colEn(pg.color)):t('pick')}</b></div><div class="chips">${cs.map((cc,j)=>`<button class="${cc==pg.color?'on':''}" onclick="setColor(${j},this)"><i class="sw" style="background:${sw(cc)}"></i>${esc(colEn(cc))}</button>`).join('')}</div>${nop.length?`<div class="also">${t('also')} ${nop.map(x=>esc(colEn(x))).join(' · ')}</div>`:''}`:''}
    ${ss.length?`<div class="lbl sizelbl"><span>${t('size')}</span><b>${pg.size?esc(sizeEn(pg.size)):t('pick')}</b></div><div class="chips">${ss.map((sv,j)=>`<button class="${j?'':'on'}" onclick="setSize(${j},this)">${esc(sizeEn(sv))}</button>`).join('')}</div>`:''}
-   <div class="buyrow">${isOut(p)?`<button class="buy" disabled>${t('out')}</button>`:`<button class="buy" onclick="openO('${esc(p.code)}')">اطلبي الآن</button>`}<div class="qty"><button onclick="setQty(-1)" aria-label="أقل">−</button><b id="qtyv">1</b><button onclick="setQty(1)" aria-label="أكثر">+</button></div></div>
+   <div class="buyrow">${isOut(p)?`<button class="buy" disabled>${t('out')}</button>`:`<button class="buy" onclick="waDirect()">اطلبي الآن</button>`}<div class="qty"><button onclick="setQty(-1)" aria-label="أقل">−</button><b id="qtyv">1</b><button onclick="setQty(1)" aria-label="أكثر">+</button></div></div>
    <div class="pay"><div>الدفع عند الاستلام</div><div>إنستاباي / فودافون كاش</div></div>
    <div class="infobox">
     <div class="r"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>الدفع عند الاستلام متاح</b> — تعايني المنتج قبل ما تدفعي</span></div>
@@ -643,16 +672,47 @@ function calc(){
  const tot=(cur.price*qty)+Number(s.fee);
  $('#sum').innerHTML=`<div class="sum"><div class="ln"><span>${t('prod')}</span><b>${money(cur.price)}</b></div><div class="ln"><span>${t('qty')}</span><b>${qty}</b></div><div class="ln"><span>${t('ship')}</span><b>${money(s.fee)}</b></div><div class="ln"><span>${t('tot')}</span><b>${money(tot)}</b></div><div class="ln"><span>${t('del')}</span><b>${esc(String(s.days||'').trim())}</b></div></div>`;
 }
+function waUrl(lines){return 'https://wa.me/'+WA_ORDER.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(lines.join('\n')).replace(/%20/g,'+')}
+function orderLines(items,selArr,qtyN,extra){
+ const L=['أوردر جديد من موقع Women\'s',''];
+ items.forEach((p,i)=>{
+  L.push('كود: '+p.code);
+  L.push('القطعة: '+nm(p));
+  L.push('اللون: '+((selArr[i]&&selArr[i].color)?colEn(selArr[i].color):'—'));
+  L.push('المقاس: '+((selArr[i]&&selArr[i].size)?sizeEn(selArr[i].size):'—'));
+  L.push('');
+ });
+ L.push('الكمية: '+qtyN);
+ L.push('السعر: '+money(cur.price*qtyN));
+ if(extra&&extra.gov)L.push('الشحن: '+money(extra.fee)+' — '+extra.gov);
+ if(extra&&extra.gov)L.push('الإجمالي: '+money(cur.price*qtyN+Number(extra.fee)));
+ if(extra){
+  L.push('');L.push('الاسم: '+extra.name);
+  L.push('الموبايل: '+extra.phone+(extra.phone2?' / '+extra.phone2:''));
+  L.push('المحافظة: '+extra.gov);
+  L.push('العنوان: '+extra.addr);
+ }
+ return L;
+}
+function waOpen(lines){const u=waUrl(lines);location.href=u;return u}
+function waDirect(){
+ const p=pc;if(!p)return;
+ cur={items:[p],price:(Number(p.sale)||Number(p.price)),title:nm(p)+' — '+p.code};
+ waOpen(orderLines([p],[{color:pg.color,size:pg.size}],qty,null));
+}
 function send(){
  const v=id=>{const el=$('#'+id);return el?el.value.trim():''},e=$('#err');
  const bad=cur.items.some((p,i)=>(list(p.sizes).length&&!sel[i].size)||(list(p.colors).length&&!sel[i].color));
  if(bad||!v('n')||!v('p1')||!v('g')||!v('a')){e.textContent=t('miss');return}
  const s=S.find(x=>x.governorate==v('g'))||{fee:0};
- $('#sheet').innerHTML=`<button class="x" onclick="L('m',0)">×</button><h2>${t('preview')}</h2>
- <div class="note">${t('pnote')}</div>
- <div class="sum"><div class="ln"><span>${t('prod')}</span><b>${esc(cur.title)}</b></div><div class="ln"><span>${t('qty')}</span><b>${qty}</b></div><div class="ln"><span>${t('ship')}</span><b>${money(s.fee)}</b></div><div class="ln"><span>${t('tot')}</span><b>${money(cur.price*qty+Number(s.fee))}</b></div></div>
- <button class="btn" onclick="L('m',0)">${t('close')}</button>`;
+ const lines=orderLines(cur.items,sel,qty,{name:v('n'),phone:v('p1'),phone2:v('p2'),gov:v('g'),addr:v('a'),fee:Number(s.fee)});
+ const u=waOpen(lines);
+ $('#sheet').innerHTML=`<button class="x" onclick="L('m',0)">×</button><h2>${t('sent')}</h2>
+ <div class="note">${t('sentnote')}</div>
+ <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${u}" target="_blank" rel="noopener">${t('openwa')}</a>
+ <button class="btn" style="margin-top:8px;background:#fff;color:#7b1e2b;border:1px solid #e2d8cf" onclick="L('m',0)">${t('close')}</button>`;
 }
+
 /* المحفوظات — على الجهاز بس */
 const savedKey='womens.saved.v1';
 const savedWords={ar:{title:'المحفوظات',save:'احفظي لوقت تاني',saved:'اتحفظ لوقت تاني',removed:'اتشال من المحفوظات',empty:'مفيش منتجات محفوظة',note:'المحفوظات على الجهاز ده فقط.',view:'عرض',remove:'إزالة',close:'إغلاق',unavailable:'المنتج مش ظاهر في المتجر حاليًا',error:'الحفظ على الجهاز ده مش متاح'},en:{title:'Saved items',save:'Save for later',saved:'Saved for later',removed:'Removed from saved',empty:'No saved products',note:'Saved items stay on this device only.',view:'View',remove:'Remove',close:'Close',unavailable:'Not currently shown in the store',error:'Saving is unavailable on this device'}};
