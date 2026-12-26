@@ -217,6 +217,9 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 .bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 @media(display-mode:standalone){body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}.bnav{padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}}
 /* زر اسأل */
+.ap-msg{margin:8px 0;padding:9px 12px;border-radius:14px;font-size:12.5px;line-height:1.6;max-width:85%;width:fit-content}
+.ap-msg.shop{background:#f7f2ee;color:#3a2f2a}
+.ap-msg.me{background:#7b1e2b;color:#fff;margin-inline-start:auto}
 .ask{position:fixed;left:14px;bottom:80px;z-index:56;display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 15px 7px 8px;box-shadow:0 8px 24px #0000001f;font-size:13px;color:var(--ink)}
 .ask .dot{width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--br);flex:0 0 auto}
 .ask .dot svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
@@ -474,10 +477,10 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
     <div style="flex:1"><b>اسألي Women's</b><small>المقاسات، الألوان، الشحن</small></div>
     <button class="x" style="float:none" onclick="askToggle(0)" aria-label="إغلاق">×</button>
   </div>
-  <div class="ap-body">هنا هتقدري تسألينا عن المقاس واللون والشحن.<br>المحادثة نفسها هتشتغل في مرحلة جاية.</div>
+  <div class="ap-body" id="apBody"><div class="ap-msg shop">اسأليني عن المقاس أو اللون أو الشحن، وهجاوبك على طول.</div></div>
   <div class="ap-foot">
-    <input placeholder="المحادثة هتفتح قريب" disabled>
-    <button disabled aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+    <input id="apQ" placeholder="اكتبي سؤالك…" onkeydown="if(event.key==='Enter')askSend()">
+    <button onclick="askSend()" aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
   </div>
 </div>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -823,21 +826,41 @@ function cartAdd(code,size,color,qty){
 function cartRemove(i){CART.splice(i,1);cartSave();openCart()}
 function cartQty(i,d){CART[i].qty=Math.max(1,Math.min(9,(Number(CART[i].qty)||1)+d));cartSave();openCart()}
 function addFromPdp(){if(!pc)return;cartAdd(pc.code,pg.size,pg.color,qty);openCart()}
+let meMode='signup';
 function openMe(){
- const v=ME||{name:'',phone:''};
+ const v=ME||{name:'',phone:'',username:''};
+ meMode='signup';
  $('#sheet').innerHTML=`<button class="x" onclick="L('m',0)">×</button><h2>حسابي</h2>
- <div class="note">${ME?'أهلاً '+esc(ME.name||'')+' — بياناتك محفوظة على موبايلك.':'سجّلي اسمك ورقمك مرة واحدة، وتفضلي مسجّلة على موبايلك، وبياناتك تبقى محفوظة عندنا.'}</div>
- <label>الاسم</label><input id="men" value="${esc(v.name)}">
- <label>رقم الموبايل</label><input id="mep" type="tel" value="${esc(v.phone)}">
+ <div class="note">${ME?'أهلاً '+esc(ME.name||'')+' — بياناتك محفوظة على موبايلك.':'سجّلي مرة واحدة، وأي أوردر بعد كده بيتعبى لوحده.'}</div>
+ <div id="mesignup"><label>الاسم</label><input id="men" value="${esc(v.name)}">
+ <label>رقم الموبايل</label><input id="mep" type="tel" value="${esc(v.phone)}"></div>
+ <label>اسم المستخدم</label><input id="meu" value="${esc(v.username||'')}" autocomplete="username">
+ <label>الباسورد</label><input id="mepw" type="password" autocomplete="current-password">
  <div class="err" id="meerr"></div>
  <button class="btn" onclick="meSubmit()">${ME?'حفظ':'تسجيل'}</button>
+ <div style="text-align:center;margin-top:10px"><button class="linkbtn" onclick="meFlip()" id="meflip">عندك حساب؟ ادخلي باليوزر والباسورد</button></div>
  ${ME?`<button class="btn" style="margin-top:8px;background:#fff;color:#7b1e2b;border:1px solid #e2d8cf" onclick="meOut()">تسجيل الخروج</button>`:''}`;
  L('m',1);
 }
+function meFlip(){
+ meMode = meMode==='signup' ? 'login' : 'signup';
+ const w=$('#mesignup'); if(w) w.style.display = meMode==='signup' ? '' : 'none';
+ const b=$('#meflip'); if(b) b.textContent = meMode==='signup' ? 'عندك حساب؟ ادخلي باليوزر والباسورد' : 'ماعندكيش حساب؟ سجّلي جديد';
+ const e=$('#meerr'); if(e) e.textContent='';
+}
 function meSubmit(){
- const n=($('#men').value||'').trim(),ph=($('#mep').value||'').replace(/\s+/g,'');
- if(n.length<2||ph.replace(/\D/g,'').length<10){$('#meerr').textContent='اكتبي الاسم ورقم موبايل صحيح';return}
- meSave({name:n,phone:ph});L('m',0);toast('تم التسجيل ✓');
+ const n=($('#men')?$('#men').value:'').trim(), ph=($('#mep')?$('#mep').value:'').replace(/\s+/g,'');
+ const u=($('#meu').value||'').trim(), pw=($('#mepw').value||'');
+ const err=t=>{const e=$('#meerr');if(e)e.textContent=t};
+ if(meMode==='signup' && (n.length<2 || ph.replace(/\D/g,'').length<10)) return err('اكتبي الاسم ورقم موبايل صحيح');
+ if(!u || pw.length<4) return err('اكتبي اسم مستخدم وباسورد 4 حروف على الأقل');
+ const local=()=>{meSave({name:n||(ME&&ME.name)||'',phone:ph||(ME&&ME.phone)||'',username:u});L('m',0);toast('اتسجلت على موبايلك ✓')};
+ const body={action:meMode==='signup'?'signup':'login',name:n,mobile:ph,username:u,password:pw};
+ fetch(API,{method:'POST',body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{
+  if(j&&j.ok&&j.user){meSave({name:j.user.name||n,phone:j.user.mobile||ph,username:j.user.username||u});L('m',0);toast('تم ✓');return}
+  if(j&&j.error){err(j.error);return}
+  local();
+ }).catch(local);
 }
 function meOut(){ME=null;try{localStorage.removeItem(ME_KEY)}catch(e){}mePaint();L('m',0);toast('تم تسجيل الخروج')}
 const savedKey='womens.saved.v1';
@@ -875,6 +898,17 @@ document.addEventListener('click',e=>{
 });
 /* اسأل */
 function askToggle(o){$('#askPanel').classList.toggle('open',!!o)}
+function apPush(who,txt){const b=$('#apBody');if(!b)return;const d=document.createElement('div');d.className='ap-msg '+who;d.textContent=txt;b.appendChild(d);b.scrollTop=b.scrollHeight;return d}
+function askSend(){
+ const i=$('#apQ');const q=(i&&i.value||'').trim();if(!q)return;
+ i.value='';apPush('me',q);const p=apPush('shop','…');
+ const body={action:'sendMessage',question:q,name:(ME&&ME.name)||'',mobile:(ME&&ME.phone)||'',code:(pc?pc.code:'')};
+ fetch(API,{method:'POST',body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{
+  if(j&&j.answer){p.textContent=j.answer}
+  else if(j&&j.error){p.textContent='مقدرتش ابعت السؤال دلوقتي. جربي تاني أو ابعتيلي على واتساب المتجر.'}
+  else{p.textContent='وصلني سؤالك وهرد عليك في أقرب وقت.'}
+ }).catch(()=>{p.textContent='النت فصل. ابعتيلي على واتساب المتجر وهرد عليك.'});
+}
 /* الموسم */
 function seasonInit(){
  if(!SEASON.on)return;
