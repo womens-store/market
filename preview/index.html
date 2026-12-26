@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Women's</title>
 <meta name="theme-color" content="#7b1e2b">
-<link rel="icon" href="../icon-192.png">
-<link rel="manifest" href="../manifest.json">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,12 +17,12 @@
 const API='https://script.google.com/macros/s/AKfycbytoD06vgl4mLH20Is1yVeLSMyjzbVJJzlgPYx5t-EXs-kEZEcUVIAMvoz8zy785SYM/exec';
 const get=a=>fetch(API+'?action='+a).then(r=>{if(!r.ok)throw Error(a);return r.json()}).catch(()=>null);
 /* الكتالوج: نفس شيت المتجر (catalog.json على النطاق) + كاش على الجهاز + آخر نسخة من الشيت في الخلفية */
-const CATALOG='../catalog.json',CKEY='womens.preview.catalog.v1';
+const CATALOG='catalog.json',CKEY='womens.preview.catalog.v1';
 const catFetch=fetch(CATALOG,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-const namesFetch=fetch('names.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const namesFetch=fetch('preview/names.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
 /* خريطة الألوان: إيه اللون الحقيقي لصورة القطعة، وأي صورة تخص أي لون */
 let CO={};
-fetch('colors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.products){CO=j.products;try{route()}catch(e){}}}).catch(()=>{});
+fetch('preview/colors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.products){CO=j.products;try{route()}catch(e){}}}).catch(()=>{});
 function catCached(){try{const c=JSON.parse(localStorage.getItem(CKEY));if(c&&Array.isArray(c.products)&&c.products.length)return c}catch(e){}return null}
 function catSave(c){try{localStorage.setItem(CKEY,JSON.stringify(c))}catch(e){}}
 const sig=c=>{const a=(c&&c.products)||[];let h=2166136261;
@@ -270,6 +270,7 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
 .ft-row a{color:#e9e2d6;text-decoration:none;border-bottom:1px solid #ffffff30;padding-bottom:2px}
 .ft-note{font-size:11px;color:#a7a093;margin-top:16px}
 .ft-adm{font-size:11px;color:#8f9a93;opacity:.75;border-bottom:0!important;padding:0!important}
+.ft-install{font-size:11px;color:#e9e2d6;opacity:.85;border-bottom:1px solid #ffffff30!important;padding-bottom:2px!important;text-decoration:none}
 .adm{display:inline-block;margin-top:16px;font-size:11px;color:#8a7a6e;text-decoration:none;opacity:.85}
 /* ديسكتوب */
 @media(min-width:600px){
@@ -335,7 +336,7 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
 </style></head>
 <body>
 <div class="ann">
-  <span>توصيل لكل المحافظات</span><i></i><span>الدفع عند الاستلام</span><i class="wide"></i><span class="wide">معاينة المنتج قبل الدفع</span><span class="pv">نسخة معاينة</span>
+  <span>توصيل لكل المحافظات</span><i></i><span>الدفع عند الاستلام</span><i class="wide"></i><span class="wide">معاينة المنتج قبل الدفع</span>
 </div>
 <header id="hd">
   <div class="hrow">
@@ -359,8 +360,8 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
   <div class="hero-fest">
     <div class="hf-art">
       <picture>
-        <source media="(max-width:719px)" srcset="hero-tall.jpg">
-        <img src="hero-wide.jpg" alt="Women's — تشكيلة رأس السنة" width="1800" height="820" fetchpriority="high">
+        <source media="(max-width:719px)" srcset="preview/hero-tall.jpg">
+        <img src="preview/hero-wide.jpg" alt="Women's — تشكيلة رأس السنة" width="1800" height="820" fetchpriority="high">
       </picture>
     </div>
     <div class="hf-txt">
@@ -420,7 +421,7 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
       <a href="#" onclick="L('menu',1);return false">سياسة الاستبدال</a>
       <a href="#" onclick="askToggle(1);return false">اسألي Women's</a>
       <a href="admin.html" class="ft-adm">لوحة الإدارة</a>
-      <a href="#" id="pwaInstall" class="ft-adm">ثبّتي التطبيق على موبايلك</a>
+      <a href="#" class="ft-install">ثبّتي التطبيق على موبايلك</a>
     </div>
     <div class="ft-note">الدفع عند الاستلام · الشحن من يومين لـ ٥ أيام عمل، والجمعة مش محسوبة</div>
   </div>
@@ -432,6 +433,7 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
   <button type="button" id="saved-menu" class="nv" data-saved="show"></button>
   <h3 id="pt"></h3><p id="pol"></p>
   <a class="adm" href="admin.html">لوحة الإدارة</a>
+  <a class="adm" href="#" id="pwaInstall">ثبّتي التطبيق على موبايلك</a>
 </div></div>
 
 <div id="pp"></div>
@@ -840,7 +842,7 @@ $('#saved-menu').textContent=svt('title');
    toast(ios?'من سفاري: اضغطي زر المشاركة، وبعدين «إضافة إلى الشاشة الرئيسية».':'من قائمة المتصفح (النقط الثلاث) اختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
  });
  if('serviceWorker' in navigator){
-   addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});
+   addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
  }
 })();
 </script></body></html>
