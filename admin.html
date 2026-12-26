@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>womens — لوحة الإدارة</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
 <style>
 :root{--ink:#111;--br:#6b4a3a;--line:#ece3db;--soft:#f7f2ee}
 *{box-sizing:border-box;margin:0}
@@ -27,6 +29,34 @@ table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}td,th{p
 .ov{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:9;padding:14px}.ov.open{display:flex}
 .ov .in{background:#fff;border-radius:18px;padding:16px;width:100%;max-width:520px}
 .ov textarea{height:300px;direction:rtl}
+
+/* ===== طبقة ستايل حديثة ===== */
+:root{--br:#7b1e2b;--line:#ece5dd;--soft:#faf7f4;--card:#fff;--sh:0 1px 2px #2a1a1410,0 8px 24px #2a1a1408}
+body{background:var(--soft);padding:16px 14px 40px;max-width:1000px}
+h1{font-weight:600;font-size:20px;letter-spacing:-.2px;margin:2px 0 14px}
+nav{position:sticky;top:0;z-index:5;background:var(--soft);padding:8px 0 10px;margin-bottom:10px;gap:6px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button,.btn{transition:background .16s,border-color .16s,transform .12s,box-shadow .16s}
+nav button{border:0;background:#fff;box-shadow:var(--sh);font-size:13px;padding:9px 15px}
+nav button.on,.btn.p{background:var(--br);color:#fff}
+nav button:active,.btn:active{transform:scale(.97)}
+.btn{border:1px solid var(--line);background:#fff;font-size:13px;padding:9px 14px;box-shadow:var(--sh)}
+.btn:hover{border-color:#dcd0c5}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--sh);animation:fin .22s ease both}
+@keyframes fin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.between b{font-size:14px}
+.between small{color:#9a8d82;font-size:11.5px}
+.acts{margin-top:12px}
+.acts select{border-radius:12px;background:#fbf8f5}
+input,select,textarea{border-radius:12px;border-color:var(--line);background:#fff;transition:border-color .16s,box-shadow .16s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#c9a79f;box-shadow:0 0 0 3px #7b1e2b14}
+label{font-size:12px;color:#8a7c71;margin-top:12px}
+.row{border-bottom:1px solid #f3ece6;padding:10px 0}
+.ov{backdrop-filter:blur(3px);background:#241a1666}
+.ov .in{border-radius:20px;box-shadow:0 24px 60px #0003;animation:fin .2s ease both}
+.skel{background:linear-gradient(90deg,#efe8e1 25%,#f7f1eb 37%,#efe8e1 63%);background-size:400% 100%;animation:sh 1.2s ease infinite;border-radius:16px;height:96px;margin-bottom:12px}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+.upd{font-size:11px;color:#a3937f;text-align:center;margin:2px 0 10px}
 </style></head><body>
 <h1>womens — لوحة الإدارة</h1>
 <div id="app"></div>
@@ -46,21 +76,38 @@ const call=b=>fetch(API,{method:'POST',body:JSON.stringify({pass,...b})}).then(r
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const num=x=>Number(x)||0;
 
-function login(m=''){$('#app').innerHTML=`<div class="box">${m?`<div style="color:#a33;margin-bottom:8px">${esc(m)}</div>`:''}<label>كلمة السر</label><input id="pw" type="password"><br><br><button class="btn p" onclick="pass=$('#pw').value;sessionStorage.setItem('wp',pass);load()">دخول</button></div>`}
+function login(m=''){$('#app').innerHTML=`<div class="box">${m?`<div style="color:#a33;margin-bottom:8px">${esc(m)}</div>`:''}<label>كلمة السر</label><input id="pw" type="password"><br><br><button class="btn p" onclick="pass=$('#pw').value;sessionStorage.setItem('wp',pass);boot()">دخول</button></div>`}
+const CACHE_KEY='wadmin.cache.v1';
+function cacheSave(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({items,offers,orders,ads,ship,set,ts:Date.now()}))}catch(e){}}
+function cacheLoad(){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');return c&&c.items?c:null}catch(e){return null}}
+function boot(){
+  const c=cacheLoad();
+  if(c){items=c.items;offers=c.offers||[];orders=c.orders||[];ads=c.ads||[];ship=c.ship||[];set=c.set||{};}
+  show();
+  if(c){const u=$('#upd');if(u)u.textContent='بيانات محفوظة — بيتحدّث…';}
+  else{const v=$('#v');if(v)v.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';}
+  load();
+}
 async function load(){
   if(API.includes('PUT_YOUR')){login('لازم تحطي رابط الـ Web App مكان PUT_YOUR_WEB_APP_URL_HERE في أول الملف');return}
+  const t0=performance.now();
   try{
-    const r=await call({action:'adminProducts'});
-    if(r.error){login(r.error=='unauthorized'?(pass?'كلمة السر غلط':''):r.error);return}
-    items=r;
-    [offers,orders,ads]=await Promise.all([call({action:'adminOffers'}),call({action:'orders'}),call({action:'ads'})]);
-    [ship,set]=await Promise.all(['shipping','settings'].map(a=>fetch(API+'?action='+a).then(r=>r.json())));
-    show();
+    const [pr,of,or,ad,sh,se]=await Promise.all([
+      call({action:'adminProducts'}),call({action:'adminOffers'}),call({action:'orders'}),call({action:'ads'}),
+      fetch(API+'?action=shipping').then(r=>r.json()).catch(()=>null),
+      fetch(API+'?action=settings').then(r=>r.json()).catch(()=>null)
+    ]);
+    if(pr&&pr.error){login(pr.error=='unauthorized'?(pass?'كلمة السر غلط':''):pr.error);return}
+    items=pr||items;offers=of||offers;orders=or||orders;ads=ad||ads;
+    if(sh)ship=sh;if(se)set=se;
+    cacheSave();show();
+    const ms=Math.round(performance.now()-t0);
+    const u=$('#upd');if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · '+ms+'ms';
   }catch(e){login('تعذّر الاتصال بالـ API: تأكدي إن الرابط صح وإن النشر Execute as: Me و Who has access: Anyone ('+e.message+')')}
 }
 const cnt=k=>orders.filter(o=>(o.status||'new')==k).length;
 function show(){
-  $('#app').innerHTML=`<nav>${TABS.map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';ed=null;show()">${t}${STS.some(s=>s[0]==k)?` (${cnt(k)})`:''}</button>`).join('')}<button onclick="load()">↻ تحديث</button></nav><div id="v"></div>`;
+  $('#app').innerHTML=`<div class='upd' id='upd'></div><nav>${TABS.map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';ed=null;show()">${t}${STS.some(s=>s[0]==k)?` (${cnt(k)})`:''}</button>`).join('')}<button onclick="load()">↻ تحديث</button></nav><div id="v"></div>`;
   if(STS.some(s=>s[0]==tab))vOrders(tab);else({products:vProducts,offers:vOffers,reports:vReports,shipping:vShip,settings:vSet})[tab]();
 }
 
