@@ -73,6 +73,9 @@ const STS=[['new','جديد'],['delivered','تم الاستلام'],['noanswer',
 const SUP={created:'تم الإنشاء',pending:'معلقة',waiting:'قيد الانتظار',confirmed:'مؤكد',under_processing:'تحت التحضير',processing:'تم التحضير',in_shipping:'في الشحن',delivered:'تم التوصيل',canceled:'ملغي',failed:'مرفوض'};
 const SSUB={scheduled:'مجدولة',full_delivered:'تسليم كلي',part_delivered:'تسليم جزئي',replace:'طرد مقابل طرد',cash_back:'استرداد نقدي',recalled:'رفض قبل الوصول',rejected:'رفض عند الوصول'};
 const SPAY={collected:'محصل',unpaid:'غير مدفوع'};
+const supTxt=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>SUP[x]||x).join(' / ');
+const ssubTxt=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>SSUB[x]||x).join(' / ');
+const spayTxt=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>SPAY[x]||x).join(' / ');
 const TABS=[['new','جديدة'],['delivered','مستلمة'],['noanswer','لا يرد'],['cancelled','ملغية'],['products','المنتجات'],['offers','العروض'],['reports','التقارير'],['shipping','الشحن'],['settings','السياسات']];
 let pass=sessionStorage.getItem('wp')||'',tab='new',items=[],offers=[],orders=[],ads=[],ship=[],set={},ed=null,rp='day';
 const call=b=>fetch(API,{method:'POST',body:JSON.stringify({pass,...b})}).then(r=>r.json());
@@ -120,7 +123,7 @@ function vOrders(st){
   $('#v').innerHTML=a.length?a.map(o=>`<div class="box"><div class="between"><b>${esc(o.orderCode)}</b><small>${esc(o.date)}</small></div>
   <div>${esc(o.name)} — ${esc(o.governorate)}</div><div dir="ltr" style="text-align:right">${esc(o.phone1)}${o.phone2?' - '+esc(o.phone2):''}</div>
   <div class="acts"><button class="btn" onclick="pickPh('${esc(o.orderCode)}','tel')">📞 اتصال</button><button class="btn" onclick="pickPh('${esc(o.orderCode)}','wa')">واتساب</button></div><div class="acts"><button class="btn p" onclick="copyOrder('${esc(o.orderCode)}',this)">📋 نسخ رسالة الأوردر</button></div><div>${esc(o.product)} <small>(${esc([o.size,o.color].filter(Boolean).join(' / '))})</small></div>
-  ${(o.supplierStatus||o.supplierOrderNumber)?`<div style="color:#0a6">المورد: <b>${esc(SUP[o.supplierStatus]||o.supplierStatus||'—')}</b>${o.supplierSubStatus?' • '+esc(SSUB[o.supplierSubStatus]||o.supplierSubStatus):''}${o.supplierPaymentStatus?' • '+esc(SPAY[o.supplierPaymentStatus]||o.supplierPaymentStatus):''}${o.supplierOrderNumber?' • #'+esc(o.supplierOrderNumber):''}${o.supplierStatusAt?' <small>('+esc(o.supplierStatusAt)+')</small>':''}</div>`:''}
+  ${(o.supplierStatus||o.supplierOrderNumber)?`<div style="color:#0a6">المورد: <b>${esc(supTxt(o.supplierStatus))}</b>${o.supplierSubStatus?' • '+esc(ssubTxt(o.supplierSubStatus)):''}${o.supplierPaymentStatus?' • '+esc(spayTxt(o.supplierPaymentStatus)):''}${o.supplierOrderNumber?' • #'+esc(o.supplierOrderNumber):''}${o.supplierStatusAt?' <small>('+esc(o.supplierStatusAt)+')</small>':''}</div>`:''}
   <div>الإجمالي <b>${esc(o.total)}</b> • عمولتي <b>${esc(o.commission)}</b></div>
   ${Number(o.shipping)===0&&Number(o.shipCost)>0?`<div style="color:#7b1e2b">شحن مجاني — التكلفة الحقيقية ${esc(o.shipCost)} اتحملناها</div>`:''}
   <div class="acts"><select onchange="setSt('${esc(o.orderCode)}',this.value)">${STS.map(([k,l])=>`<option value="${k}" ${k==st?'selected':''}>${l}</option>`).join('')}</select><button class="btn p" onclick="act('${esc(o.orderCode)}')">إجراء</button></div></div>`).join(''):'<div class="box">لا توجد طلبات</div>';
