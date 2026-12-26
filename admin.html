@@ -118,6 +118,7 @@ function vOrders(st){
   <div>${esc(o.name)} — ${esc(o.governorate)}</div><div dir="ltr" style="text-align:right">${esc(o.phone1)}${o.phone2?' - '+esc(o.phone2):''}</div>
   <div class="acts"><button class="btn" onclick="pickPh('${esc(o.orderCode)}','tel')">📞 اتصال</button><button class="btn" onclick="pickPh('${esc(o.orderCode)}','wa')">واتساب</button></div><div class="acts"><button class="btn p" onclick="copyOrder('${esc(o.orderCode)}',this)">📋 نسخ رسالة الأوردر</button></div><div>${esc(o.product)} <small>(${esc([o.size,o.color].filter(Boolean).join(' / '))})</small></div>
   <div>الإجمالي <b>${esc(o.total)}</b> • عمولتي <b>${esc(o.commission)}</b></div>
+  ${Number(o.shipping)===0&&Number(o.shipCost)>0?`<div style="color:#7b1e2b">شحن مجاني — التكلفة الحقيقية ${esc(o.shipCost)} اتحملناها</div>`:''}
   <div class="acts"><select onchange="setSt('${esc(o.orderCode)}',this.value)">${STS.map(([k,l])=>`<option value="${k}" ${k==st?'selected':''}>${l}</option>`).join('')}</select><button class="btn p" onclick="act('${esc(o.orderCode)}')">إجراء</button></div></div>`).join(''):'<div class="box">لا توجد طلبات</div>';
 }
 async function setSt(code,st){const r=await call({action:'setStatus',orderCode:code,status:st});if(r.error){alert(r.error);return}orders.find(o=>o.orderCode==code).status=st;show()}
@@ -131,7 +132,7 @@ function orderMsg(o){
  if(o.size)L.push('المقاس: '+o.size);
  if(o.qty)L.push('الكمية: '+o.qty);
  if(o.price)L.push('السعر: '+o.price);
- if(o.shipping)L.push('الشحن: '+o.shipping);
+ if(o.shipping!==undefined&&o.shipping!=='')L.push('الشحن: '+(Number(o.shipping)===0&&Number(o.shipCost)>0?('مجاني (اتحملنا '+o.shipCost+')'):o.shipping));
  if(o.total)L.push('الإجمالي: '+o.total);
  L.push('');
  if(o.name)L.push('الاسم: '+o.name);
@@ -158,7 +159,7 @@ function msg(o){
   let it=[];try{it=JSON.parse(o.items||'[]')}catch(e){}
   if(!it.length)it=[{name:o.product,size:o.size,color:o.color,warehouse:o.warehouse,hiddenCode:o.hiddenCode}];
   const bl=it.map((x,i)=>[`المنتج${it.length>1?' '+(i+1):''}: ${x.name}`,x.size&&`المقاس: ${x.size}`,x.color&&`اللون: ${x.color}`,`المخزن: ${x.warehouse}`,`الكود: ${x.hiddenCode}`].filter(Boolean).join('\n')).join('\n\n');
-  return [`الاسم: ${o.name}`,`الموبايل: ${o.phone1} - ${o.phone2}`,`المحافظة: ${o.governorate}`,`العنوان: ${o.address}`,'',bl,'',`سعر المنتج: ${o.price}`,`سعر الشحن: ${o.shipping}`,`العمولة: ${o.commission}`,`التوتال: ${o.total}`].join('\n');
+  return [`الاسم: ${o.name}`,`الموبايل: ${o.phone1} - ${o.phone2}`,`المحافظة: ${o.governorate}`,`العنوان: ${o.address}`,'',bl,'',`سعر المنتج: ${o.price}`,`سعر الشحن: ${Number(o.shipping)===0&&Number(o.shipCost)>0?'مجاني (اتحملنا '+o.shipCost+')':o.shipping}`,`العمولة: ${o.commission}`,`التوتال: ${o.total}`].join('\n');
 }
 function act(code){$('#mt').value=msg(orders.find(o=>o.orderCode==code));$('#cpb').textContent='نسخ';$('#ov').classList.add('open')}
 async function cp(){const t=$('#mt');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}$('#cpb').textContent='تم النسخ ✓'}
