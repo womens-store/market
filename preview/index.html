@@ -13,6 +13,9 @@ const get=a=>fetch(API+'?action='+a).then(r=>{if(!r.ok)throw Error(a);return r.j
 const CATALOG='../catalog.json',CKEY='womens.preview.catalog.v1';
 const catFetch=fetch(CATALOG,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
 const namesFetch=fetch('names.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+/* خريطة الألوان: إيه اللون الحقيقي لصورة القطعة، وأي صورة تخص أي لون */
+let CO={};
+fetch('colors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.products){CO=j.products;try{route()}catch(e){}}}).catch(()=>{});
 function catCached(){try{const c=JSON.parse(localStorage.getItem(CKEY));if(c&&Array.isArray(c.products)&&c.products.length)return c}catch(e){}return null}
 function catSave(c){try{localStorage.setItem(CKEY,JSON.stringify(c))}catch(e){}}
 const sig=c=>{const a=(c&&c.products)||[];let h=2166136261;
@@ -584,7 +587,7 @@ function setQty(d){qty=Math.min(9,Math.max(1,qty+d));const v=$('#qtyv');if(v)v.t
 function route(){
  const c=location.hash.startsWith('#p-')&&decodeURIComponent(location.hash.slice(3)),p=c&&P.find(x=>x.code==c);
  if(!p){$('#pp').classList.remove('open');document.body.style.overflow='';return}
- pc=p;L('menu',0);pg={size:list(p.sizes)[0]||'',color:list(p.colors)[0]||''};qty=1;
+ pc=p;L('menu',0);pg={size:list(p.sizes)[0]||'',color:(CO[String(p.code)]&&CO[String(p.code)].lead)||''};qty=1;
  const cs=list(p.colors),ss=list(p.sizes),sim=similarOf(p),oth=othersOf(p,sim);
  $('#pp').innerHTML=`<div class="pbar"><button class="pback" onclick="history.back()" aria-label="رجوع">›</button><span class="crumb">الرئيسية › ${esc(nm(p))}</span></div>
  <div class="pgrid">
@@ -593,7 +596,7 @@ function route(){
    <h2>${esc(nm(p))}</h2><div class="par">${esc(p.name)} · ${esc(p.code)}</div>
    <div class="pprice">${p.sale?money(p.sale)+'<s>'+money(p.price)+'</s>':money(p.price)}</div>
    ${stockLine(p)}
-   ${cs.length?`<div class="lbl"><span>${t('color')}</span><b>${esc(colEn(pg.color))}</b></div><div class="chips">${cs.map((cc,j)=>`<button class="${j?'':'on'}" onclick="setColor(${j},this)"><i class="sw" style="background:${sw(cc)}"></i>${esc(colEn(cc))}</button>`).join('')}</div>`:''}
+   ${cs.length?`<div class="lbl"><span>${t('color')}</span><b>${pg.color?esc(colEn(pg.color)):t('pick')}</b></div><div class="chips">${cs.map((cc,j)=>`<button class="${cc==pg.color?'on':''}" onclick="setColor(${j},this)"><i class="sw" style="background:${sw(cc)}"></i>${esc(colEn(cc))}</button>`).join('')}</div>`:''}
    ${ss.length?`<div class="lbl sizelbl"><span>${t('size')}</span><b>${pg.size?esc(sizeEn(pg.size)):t('pick')}</b></div><div class="chips">${ss.map((sv,j)=>`<button class="${j?'':'on'}" onclick="setSize(${j},this)">${esc(sizeEn(sv))}</button>`).join('')}</div>`:''}
    <div class="buyrow">${isOut(p)?`<button class="buy" disabled>${t('out')}</button>`:`<button class="buy" onclick="openO('${esc(p.code)}')">اطلبي الآن</button>`}<div class="qty"><button onclick="setQty(-1)" aria-label="أقل">−</button><b id="qtyv">1</b><button onclick="setQty(1)" aria-label="أكثر">+</button></div></div>
    <div class="pay"><div>الدفع عند الاستلام</div><div>إنستاباي / فودافون كاش</div></div>
