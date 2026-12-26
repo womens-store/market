@@ -249,5 +249,5 @@ async function saveShip(){
 }
 function vSet(){$('#v').innerHTML=`<div class="box"><label>سياسة الاستبدال والاسترجاع (بتظهر في القائمة الجانبية وصفحة المنتج)</label><textarea id="pol" rows="10">${esc(set.policy)}</textarea><br><br><button class="btn p" onclick="saveSet()">حفظ</button></div>`}
 async function saveSet(){const r=await call({action:'saveSettings',values:{policy:$('#pol').value}});alert(r.ok?'تم الحفظ':r.error)}
-pass?load():login();
+pass?boot():login();
 </script></body></html>
