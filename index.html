@@ -558,8 +558,8 @@ function openCart(){
  $('#sheet').innerHTML=`<button class="x" onclick="L('m',0)">×</button><h2>السلة (${cartCount()})</h2>
  <div class="crows">${rows}</div>
  <div class="sum"><div class="ln"><span>الإجمالي</span><b>${money(sub)}</b></div>
- <div class="ln"><span>الشحن</span><b>${free?'مجاني':'بيتحسب حسب المحافظة'}</b></div></div>
- ${free?'':`<div class="note" style="margin:10px 0 0">سجّلي اسمك ورقمك والشحن يبقى مجاني: <button class="linkbtn" onclick="openMe()">تسجيل</button></div>`}
+ <div class="ln"><span>الشحن</span><b>بيتحسب حسب المحافظة</b></div></div>
+ ${free?'':`<div class="note" style="margin:10px 0 0">سجّلي اسمك ورقمك مرة واحدة وتفضلي محفوظة عندنا: <button class="linkbtn" onclick="openMe()">تسجيل</button></div>`}
  <button class="btn" onclick="cartCheckout()">إتمام الطلب</button>`;
  L('m',1);
 }
@@ -737,8 +737,8 @@ function openO(code){
 }
 function calc(){
  const s=S.find(x=>x.governorate==$('#g').value);if(!s){$('#sum').innerHTML='';return}
- const fee=ME?0:Number(s.fee),tot=(cur.price*qty)+fee;
- $('#sum').innerHTML=`<div class="sum"><div class="ln"><span>${t('prod')}</span><b>${money(cur.price)}</b></div>${cur.fromCart?`<div class="ln"><span>${t('qty')}</span><b>${cartCount()}</b></div>`:`<div class="ln"><span>${t('qty')}</span><b>${qty}</b></div>`}<div class="ln"><span>${t('ship')}</span><b>${fee?'+ '+money(fee):'مجاني'}</b></div><div class="ln"><span>${t('tot')}</span><b>${money(tot)}</b></div><div class="ln"><span>${t('del')}</span><b>${esc(String(s.days||'').trim())}</b></div></div>`;
+ const fee=Number(s.fee),tot=(cur.price*qty)+fee;
+ $('#sum').innerHTML=`<div class="sum"><div class="ln"><span>${t('prod')}</span><b>${money(cur.price)}</b></div>${cur.fromCart?`<div class="ln"><span>${t('qty')}</span><b>${cartCount()}</b></div>`:`<div class="ln"><span>${t('qty')}</span><b>${qty}</b></div>`}<div class="ln"><span>${t('ship')}</span><b>${money(fee)}</b></div><div class="ln"><span>${t('tot')}</span><b>${money(tot)}</b></div><div class="ln"><span>${t('del')}</span><b>${esc(String(s.days||'').trim())}</b></div></div>`;
 }
 /* تسجيل الأوردر في نفس باك إند لوحة الإدارة — لو فشل، الأوردر بيكمل على واتساب */
 function postOrder(payload){
@@ -775,7 +775,7 @@ async function send(){
  const v=id=>{const el=$('#'+id);return el?el.value.trim():''},e=$('#err');
  const bad=cur.items.some((p,i)=>(list(p.sizes).length&&!sel[i].size)||(list(p.colors).length&&!sel[i].color));
  if(bad||!v('n')||!v('p1')||!v('g')||!v('a')){e.textContent=t('miss');return}
- const s=S.find(x=>x.governorate==v('g'))||{fee:0},fee=ME?0:Number(s.fee);
+ const s=S.find(x=>x.governorate==v('g'))||{fee:0},fee=Number(s.fee);
  const qtys=cur.fromCart?CART.map(x=>Number(x.qty)||1):cur.items.map(()=>qty);
  const body={action:'order',code:cur.items[0].code,items:cur.items.map((p,i)=>({code:p.code,size:(sel[i]&&sel[i].size)||'',color:(sel[i]&&sel[i].color)||'',qty:qtys[i]})),
   qty:qtys.reduce((a,b)=>a+b,0),price:cur.fromCart?cur.price:cur.price*qty,shipping:fee,total:(cur.fromCart?cur.price:cur.price*qty)+fee,
@@ -788,7 +788,7 @@ async function send(){
   <div class="sum"><div class="ln"><span>${t('oc')}</span><b>${esc(r.orderCode)}</b></div>
   <div class="ln"><span>${t('prod')}</span><b>${esc(cur.title)}</b></div>
   <div class="ln"><span>${t('qty')}</span><b>${qty}</b></div>
-  <div class="ln"><span>${t('ship')}</span><b>${fee?'+ '+money(fee):'مجاني'}</b></div>
+  <div class="ln"><span>${t('ship')}</span><b>${money(fee)}</b></div>
   <div class="ln"><span>${t('tot')}</span><b>${money((cur.fromCart?cur.price:cur.price*qty)+fee)}</b></div></div>
   <button class="btn" onclick="L('m',0)">${t('close')}</button>`;
   if(cur.fromCart){CART=[];cartSave()}
@@ -826,7 +826,7 @@ function addFromPdp(){if(!pc)return;cartAdd(pc.code,pg.size,pg.color,qty);openCa
 function openMe(){
  const v=ME||{name:'',phone:''};
  $('#sheet').innerHTML=`<button class="x" onclick="L('m',0)">×</button><h2>حسابي</h2>
- <div class="note">${ME?'أهلاً '+esc(ME.name||'')+' — بياناتك محفوظة على موبايلك، والشحن عليك مجاني.':'سجّلي اسمك ورقمك مرة واحدة، وتفضلي مسجّلة على موبايلك، والشحن يبقى مجاني على كل طلب.'}</div>
+ <div class="note">${ME?'أهلاً '+esc(ME.name||'')+' — بياناتك محفوظة على موبايلك.':'سجّلي اسمك ورقمك مرة واحدة، وتفضلي مسجّلة على موبايلك، وبياناتك تبقى محفوظة عندنا.'}</div>
  <label>الاسم</label><input id="men" value="${esc(v.name)}">
  <label>رقم الموبايل</label><input id="mep" type="tel" value="${esc(v.phone)}">
  <div class="err" id="meerr"></div>
@@ -837,7 +837,7 @@ function openMe(){
 function meSubmit(){
  const n=($('#men').value||'').trim(),ph=($('#mep').value||'').replace(/\s+/g,'');
  if(n.length<2||ph.replace(/\D/g,'').length<10){$('#meerr').textContent='اكتبي الاسم ورقم موبايل صحيح';return}
- meSave({name:n,phone:ph});L('m',0);toast('تم التسجيل ✓ — الشحن مجاني');
+ meSave({name:n,phone:ph});L('m',0);toast('تم التسجيل ✓');
 }
 function meOut(){ME=null;try{localStorage.removeItem(ME_KEY)}catch(e){}mePaint();L('m',0);toast('تم تسجيل الخروج')}
 const savedKey='womens.saved.v1';
