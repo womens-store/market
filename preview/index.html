@@ -138,6 +138,7 @@ body.season #snow{display:block}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #e2d8cf;background:#fff;font-size:13px;display:inline-flex;align-items:center;gap:7px}
 .chips button.on{background:#1a1512;color:#fff;border-color:#1a1512}
+.also{font-size:11.5px;color:#8a7a6e;margin-top:7px;line-height:1.7}
 .sw{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.18);display:inline-block;flex:0 0 auto}
 .buyrow{display:flex;gap:10px;margin-top:16px}
 .buy{flex:1;background:var(--br);color:#fff;border:0;border-radius:8px;padding:15px;font-size:15px}
@@ -447,8 +448,8 @@ const colEn=c=>COL_EN[String(c||'').trim()]||String(c||'').trim();
 const sizeEn=s=>{const t=String(s||'').trim();return /وان ?سايز|ون ?سايز|فري ?سايز|من 65|65الي 85|من 70|من 75/.test(t)?'One Size':t};
 
 const TX={
- ar:{search:'ابحثي عن منتج...',pol:'سياسة الاستبدال والاسترجاع',all:'الكل',newest:'وصل حديثاً',newsub:'أحدث القطع في المتجر',out:'نفذ من المخزون',left:'باقي',buy:'اطلبي',color:'اللون',size:'المقاس',pick:'اختاري',name:'الاسم',p1:'رقم الموبايل',p2:'رقم موبايل آخر',gov:'المحافظة',choose:'اختاري المحافظة',addr:'العنوان بالتفصيل',done:'تأكيد الطلب',prod:'المنتج',ship:'الشحن',tot:'الإجمالي',del:'التوصيل خلال',qty:'الكمية',miss:'من فضلك أكملي الاسم والموبايل والمحافظة والعنوان',close:'إغلاق',empty:'لا يوجد منتجات هنا',similar:'موديلات متشابهة',others:'منتجات أخرى',preview:'دي نسخة معاينة',pnote:'بياناتك مش هتتبعت ومفيش أوردر هيتسجل من هنا. الطلب الحقيقي لسه من الموقع الحالي — دي معاينة للتصميم بس.',results:'نتائج البحث',cart:'السلة',cartnote:'السلة هتتفعّل في المرحلة الجاية. دلوقتي تقدري تطلبي من صفحة المنتج مباشرة، أو تشوفي المحفوظات.',saved:'المحفوظات'},
- en:{search:'Search products...',pol:'Return & Exchange Policy',all:'All',newest:'New arrivals',newsub:'The latest pieces in store',out:'Sold out',left:'Only',buy:'Order',color:'Color',size:'Size',pick:'Choose',name:'Name',p1:'Phone number',p2:'Second phone',gov:'Governorate',choose:'Choose governorate',addr:'Full address',done:'Place order',prod:'Product',ship:'Shipping',tot:'Total',del:'Delivery within',qty:'Qty',miss:'Please fill name, phone, governorate and address',close:'Close',empty:'No products here',similar:'Similar models',others:'Other products',preview:'Preview copy',pnote:'Nothing is sent and no order is placed here. The real order still goes through the current site.',results:'Search results',cart:'Cart',cartnote:'The cart comes in a later phase. For now order from the product page, or see your saved items.',saved:'Saved items'}
+ ar:{search:'ابحثي عن منتج...',pol:'سياسة الاستبدال والاسترجاع',all:'الكل',newest:'وصل حديثاً',newsub:'أحدث القطع في المتجر',out:'نفذ من المخزون',left:'باقي',buy:'اطلبي',color:'اللون',size:'المقاس',pick:'اختاري',name:'الاسم',p1:'رقم الموبايل',p2:'رقم موبايل آخر',gov:'المحافظة',choose:'اختاري المحافظة',addr:'العنوان بالتفصيل',done:'تأكيد الطلب',prod:'المنتج',ship:'الشحن',tot:'الإجمالي',del:'التوصيل خلال',qty:'الكمية',miss:'من فضلك أكملي الاسم والموبايل والمحافظة والعنوان',close:'إغلاق',empty:'لا يوجد منتجات هنا',similar:'موديلات متشابهة',others:'منتجات أخرى',preview:'دي نسخة معاينة',pnote:'بياناتك مش هتتبعت ومفيش أوردر هيتسجل من هنا. الطلب الحقيقي لسه من الموقع الحالي — دي معاينة للتصميم بس.',results:'نتائج البحث',cart:'السلة',cartnote:'السلة هتتفعّل في المرحلة الجاية. دلوقتي تقدري تطلبي من صفحة المنتج مباشرة، أو تشوفي المحفوظات.',saved:'المحفوظات',also:'متوفر كمان بـ:'},
+ en:{search:'Search products...',pol:'Return & Exchange Policy',all:'All',newest:'New arrivals',newsub:'The latest pieces in store',out:'Sold out',left:'Only',buy:'Order',color:'Color',size:'Size',pick:'Choose',name:'Name',p1:'Phone number',p2:'Second phone',gov:'Governorate',choose:'Choose governorate',addr:'Full address',done:'Place order',prod:'Product',ship:'Shipping',tot:'Total',del:'Delivery within',qty:'Qty',miss:'Please fill name, phone, governorate and address',close:'Close',empty:'No products here',similar:'Similar models',others:'Other products',preview:'Preview copy',pnote:'Nothing is sent and no order is placed here. The real order still goes through the current site.',results:'Search results',cart:'Cart',cartnote:'The cart comes in a later phase. For now order from the product page, or see your saved items.',saved:'Saved items',also:'Also available in:'}
 };
 let lg='ar',P=[],O=[],S=[],ST={},EN={},cat='ALL',q='',cur=null,sel=[],pc=null,pg={size:'',color:''},qty=1,ftype='';
 const TYPES=[['بيجامات',/بيجام|بجام/],['قمصان نوم',/قميص/],['لانجري',/لانج|بيبي ?دول|سوتيان|بادي ?سوت/],['دريسات',/فستان|دريس|اورجانزا|سواريه/],['كاش',/كاش/],['روب',/روب/],['أطقم',/طقم|سوت|توينز/],['تريننج',/تريننج|ترنج|سلوبت/],['عبايات',/عباي|اسدال/],['بالطو وجاكيت',/بالطو|جاكيت|بلوفر|كارديجان|فيست/]];
@@ -574,21 +575,24 @@ addEventListener('scroll',()=>{if(!sTick)sTick=requestAnimationFrame(()=>{sTick=
 /* صفحة المنتج */
 function similarOf(p){const ty=TMAP.get(String(p.code));const same=P.filter(x=>x.code!=p.code&&TMAP.get(String(x.code))===ty);return shuffle(same).slice(0,10)}
 function othersOf(p,ex){const set=new Set([p.code,...ex.map(x=>x.code)]);return shuffle(P.filter(x=>!set.has(x.code))).slice(0,10)}
-function renderGallery(p,color){
+function renderGallery(p,color,idx){
  const all=imgs(p.images);let use=all.filter(x=>x.c&&x.c==String(color||'').trim());if(!use.length)use=all;
- const m=$('#pmain');if(m)m.src=img((use[0]||{}).id,1000);
+ const sel=(typeof idx==='number'&&idx>=0&&all[idx])?idx:-1;
+ const main=sel>=0?all[sel]:use[0];
+ const m=$('#pmain');if(m)m.src=img((main||{}).id,1000);
  const th=$('#pthumbs');
- if(th)th.innerHTML=use.map((x,i)=>`<img class="${i?'':'on'}" src="${img(x.id,240)}" loading="lazy" decoding="async" onclick="setMain('${x.id}',this)" alt="">`).join('');
+ if(th)th.innerHTML=all.map((x,i)=>`<img class="${(sel>=0?i==sel:i==0)?'on':''}" src="${img(x.id,240)}" loading="lazy" decoding="async" onclick="setMain('${x.id}',this)" alt="">`).join('');
 }
 function setMain(id,el){const m=$('#pmain');if(m)m.src=img(id,1200);[...el.parentNode.children].forEach(x=>x.classList.toggle('on',x==el))}
-function setColor(j,btn){pg.color=list(pc.colors)[j];pick(btn);const b=$('#pp .lbl b');if(b)b.textContent=colEn(pg.color);renderGallery(pc,pg.color)}
+function colorChips(p){const co=CO[String(p.code)];return co?co.chips.map(x=>[x[0],x[1]]):list(p.colors).map(c=>[c,-1])}
+function setColor(j,btn){const arr=colorChips(pc);pg.color=arr[j][0];pick(btn);const b=$('#pp .lbl b');if(b)b.textContent=colEn(pg.color);renderGallery(pc,pg.color,arr[j][1])}
 function setSize(j,btn){pg.size=list(pc.sizes)[j];pick(btn);const b=$('#pp .sizelbl b');if(b)b.textContent=sizeEn(pg.size)}
 function setQty(d){qty=Math.min(9,Math.max(1,qty+d));const v=$('#qtyv');if(v)v.textContent=qty}
 function route(){
  const c=location.hash.startsWith('#p-')&&decodeURIComponent(location.hash.slice(3)),p=c&&P.find(x=>x.code==c);
  if(!p){$('#pp').classList.remove('open');document.body.style.overflow='';return}
  pc=p;L('menu',0);pg={size:list(p.sizes)[0]||'',color:(CO[String(p.code)]&&CO[String(p.code)].lead)||''};qty=1;
- const cs=list(p.colors),ss=list(p.sizes),sim=similarOf(p),oth=othersOf(p,sim);
+ const co=CO[String(p.code)]||null,cs=co?co.chips.map(x=>x[0]):list(p.colors),nop=co?(co.nophoto||[]):[],ss=list(p.sizes),sim=similarOf(p),oth=othersOf(p,sim);
  $('#pp').innerHTML=`<div class="pbar"><button class="pback" onclick="history.back()" aria-label="رجوع">›</button><span class="crumb">الرئيسية › ${esc(nm(p))}</span></div>
  <div class="pgrid">
   <div class="pgallery"><div class="pmain"><img id="pmain" alt="${esc(nm(p))}" src="${img((imgs(p.images)[0]||{}).id,1000)}"></div><div class="pthumbs" id="pthumbs"></div></div>
@@ -596,7 +600,7 @@ function route(){
    <h2>${esc(nm(p))}</h2><div class="par">${esc(p.name)} · ${esc(p.code)}</div>
    <div class="pprice">${p.sale?money(p.sale)+'<s>'+money(p.price)+'</s>':money(p.price)}</div>
    ${stockLine(p)}
-   ${cs.length?`<div class="lbl"><span>${t('color')}</span><b>${pg.color?esc(colEn(pg.color)):t('pick')}</b></div><div class="chips">${cs.map((cc,j)=>`<button class="${cc==pg.color?'on':''}" onclick="setColor(${j},this)"><i class="sw" style="background:${sw(cc)}"></i>${esc(colEn(cc))}</button>`).join('')}</div>`:''}
+   ${cs.length?`<div class="lbl"><span>${t('color')}</span><b>${pg.color?esc(colEn(pg.color)):t('pick')}</b></div><div class="chips">${cs.map((cc,j)=>`<button class="${cc==pg.color?'on':''}" onclick="setColor(${j},this)"><i class="sw" style="background:${sw(cc)}"></i>${esc(colEn(cc))}</button>`).join('')}</div>${nop.length?`<div class="also">${t('also')} ${nop.map(x=>esc(colEn(x))).join(' · ')}</div>`:''}`:''}
    ${ss.length?`<div class="lbl sizelbl"><span>${t('size')}</span><b>${pg.size?esc(sizeEn(pg.size)):t('pick')}</b></div><div class="chips">${ss.map((sv,j)=>`<button class="${j?'':'on'}" onclick="setSize(${j},this)">${esc(sizeEn(sv))}</button>`).join('')}</div>`:''}
    <div class="buyrow">${isOut(p)?`<button class="buy" disabled>${t('out')}</button>`:`<button class="buy" onclick="openO('${esc(p.code)}')">اطلبي الآن</button>`}<div class="qty"><button onclick="setQty(-1)" aria-label="أقل">−</button><b id="qtyv">1</b><button onclick="setQty(1)" aria-label="أكثر">+</button></div></div>
    <div class="pay"><div>الدفع عند الاستلام</div><div>إنستاباي / فودافون كاش</div></div>
