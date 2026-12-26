@@ -513,7 +513,7 @@ function route(){
    <div class="pprice">${p.sale?money(p.sale)+'<s>'+money(p.price)+'</s>':money(p.price)}</div>
    ${stockLine(p)}
    ${cs.length?`<div class="lbl"><span>${t('color')}</span><b>${esc(colEn(pg.color))}</b></div><div class="chips">${cs.map((cc,j)=>`<button class="${j?'':'on'}" onclick="setColor(${j},this)"><i class="sw" style="background:${sw(cc)}"></i>${esc(colEn(cc))}</button>`).join('')}</div>`:''}
-   ${ss.length?`<div class="lbl sizelbl"><span>${t('size')}</span><b>${pg.size?esc(sizeEn(pg.size)):t('pick')}</b></div><div class="chips">${ss.map((sv,j)=>`<button class="${j?'on':''}" onclick="setSize(${j},this)">${esc(sizeEn(sv))}</button>`).join('')}</div>`:''}
+   ${ss.length?`<div class="lbl sizelbl"><span>${t('size')}</span><b>${pg.size?esc(sizeEn(pg.size)):t('pick')}</b></div><div class="chips">${ss.map((sv,j)=>`<button class="${j?'':'on'}" onclick="setSize(${j},this)">${esc(sizeEn(sv))}</button>`).join('')}</div>`:''}
    <div class="buyrow">${isOut(p)?`<button class="buy" disabled>${t('out')}</button>`:`<button class="buy" onclick="openO('${esc(p.code)}')">اطلبي الآن</button>`}<div class="qty"><button onclick="setQty(-1)" aria-label="أقل">−</button><b id="qtyv">1</b><button onclick="setQty(1)" aria-label="أكثر">+</button></div></div>
    <div class="pay"><div>الدفع عند الاستلام</div><div>إنستاباي / فودافون كاش</div></div>
    <div class="infobox">
