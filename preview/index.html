@@ -27,7 +27,7 @@
 <script>
 const PX_ID='1775298210834449';
 function pxTrack(ev,data){try{if(typeof fbq==='function')fbq('track',ev,data||{})}catch(e){}}
-const API='https://script.google.com/macros/s/AKfycbw2Is-f2wgQ_wq06fl64qDEcpqkhOYypAWMsMPAHc57dTZ3ODuEGOFAleuHM7qH-WRO/exec';
+const API='https://script.google.com/macros/s/AKfycbxYyqWsg-VcMyfc9DPshkZv0iZOMh3AosQ61Zd9O87DWQSGe5Cn4ma9IAvdxDsOBj39/exec';
 const get=a=>fetch(API+'?action='+a).then(r=>{if(!r.ok)throw Error(a);return r.json()}).catch(()=>null);
 /* الكتالوج: نفس شيت المتجر (catalog.json على النطاق) + كاش على الجهاز + آخر نسخة من الشيت في الخلفية */
 const CATALOG='../catalog.json',CKEY='womens.preview.catalog.v1';
@@ -930,7 +930,7 @@ async function send(){
 /* المحفوظات — على الجهاز بس */
 /* ===== حساب خفيف + سلة ===== */
 const ME_KEY='womens.me.v1',CART_KEY='womens.cart.v1';
-const FS_ON=false;
+const FS_ON=true;
 const FREE_MIN=1500;
 const isFree=sub=>FS_ON&&Number(sub)>=FREE_MIN;
 const PRO_ON=false;
