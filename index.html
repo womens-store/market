@@ -3,6 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Women's</title>
 <meta name="theme-color" content="#7b1e2b">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Women's">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://lh3.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -208,6 +215,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 .bnav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:#6b5a4e}
 .bnav button.on{color:var(--br)}
 .bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media(display-mode:standalone){body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}.bnav{padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}}
 /* زر اسأل */
 .ask{position:fixed;left:14px;bottom:80px;z-index:56;display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 15px 7px 8px;box-shadow:0 8px 24px #0000001f;font-size:13px;color:var(--ink)}
 .ask .dot{width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--br);flex:0 0 auto}
@@ -412,6 +420,7 @@ body.season .sect h2:after{content:' ✦';color:#c9a227;font-size:.7em;vertical-
       <a href="#" onclick="L('menu',1);return false">سياسة الاستبدال</a>
       <a href="#" onclick="askToggle(1);return false">اسألي Women's</a>
       <a href="admin.html" class="ft-adm">لوحة الإدارة</a>
+      <a href="#" id="pwaInstall" class="ft-adm">ثبّتي التطبيق على موبايلك</a>
     </div>
     <div class="ft-note">الدفع عند الاستلام · الشحن من يومين لـ ٥ أيام عمل، والجمعة مش محسوبة</div>
   </div>
@@ -807,4 +816,31 @@ seasonInit();
  window.__snow={start:start,stop:stop,paint:paint,n:()=>parts.length,dpr:()=>DPR};
 })();
 $('#saved-menu').textContent=svt('title');
+</script>
+<script>
+/* تطبيق قابل للتثبيت (PWA) */
+(function(){
+ var dp=null;
+ addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;});
+ function toast(t){
+   var el=document.getElementById('pwaToast');
+   if(!el){el=document.createElement('div');el.id='pwaToast';
+     el.style.cssText='position:fixed;inset-inline:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:80;background:#17120f;color:#f7f2ee;font-size:12.5px;line-height:1.75;padding:12px 14px;border-radius:12px;text-align:center;box-shadow:0 12px 30px #0003;display:none';
+     document.body.appendChild(el);}
+   el.textContent=t;el.style.display='block';
+   clearTimeout(el._t);el._t=setTimeout(function(){el.style.display='none';},8000);
+ }
+ var a=document.getElementById('pwaInstall');
+ var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ if(a&&standalone)a.style.display='none';
+ if(a)a.addEventListener('click',function(ev){
+   ev.preventDefault();
+   if(dp){try{dp.prompt();}catch(e){}dp.userChoice&&dp.userChoice.then(function(){dp=null});return;}
+   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+   toast(ios?'من سفاري: اضغطي زر المشاركة، وبعدين «إضافة إلى الشاشة الرئيسية».':'من قائمة المتصفح (النقط الثلاث) اختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+ });
+ if('serviceWorker' in navigator){
+   addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+ }
+})();
 </script></body></html>

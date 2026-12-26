@@ -4,6 +4,10 @@ import re,sys,os
 SRC='preview/index.html'; OUT=sys.argv[1] if len(sys.argv)>1 else 'preview/root.html'
 s=open(SRC,encoding='utf-8').read()
 reps=[
+ ("<link rel=\"icon\" href=\"../icon-192.png\">","<link rel=\"icon\" href=\"icon-192.png\">"),
+ ("<link rel=\"manifest\" href=\"../manifest.json\">","<link rel=\"manifest\" href=\"manifest.json\">"),
+ ("<link rel=\"apple-touch-icon\" href=\"../apple-touch-icon.png\">","<link rel=\"apple-touch-icon\" href=\"apple-touch-icon.png\">"),
+ ("register('../sw.js')","register('sw.js')"),
  ("const CATALOG='../catalog.json'","const CATALOG='catalog.json'"),
  ("fetch('names.json'","fetch('preview/names.json'"),
  ("fetch('colors.json'","fetch('preview/colors.json'"),
